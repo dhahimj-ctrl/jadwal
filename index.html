@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>منصة الجدول المدرسي</title>
+<title>الجدول المدرسي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="application-name" content="الجدول المدرسي">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الجدول المدرسي">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Reem+Kufi:wght@600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -475,6 +484,7 @@ body.pm.nosj table.gen td .sj{display:none}body.pm.nosj table.gen td .c{font-siz
     <button class="ico" id="bCloud" data-st="off"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg>السحابة<i class="cdot"></i></button>
     <button class="ico" id="bOut" hidden><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>خروج</button>
     <div class="tools">
+    <button class="ico" id="bInstall" hidden><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v8M8.5 11.5L12 15l3.5-3.5"/><path d="M10 19h4"/></svg>تثبيت التطبيق</button>
     <button class="ico" id="bTbls"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="15" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/><path d="M6.5 8h6M6.5 12h6"/></svg>الجداول المحفوظة</button>
     <button class="ico" id="bSchool"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>بيانات المدرسة</button>
     <button class="ico" id="bTeach"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14c2 .7 3 2.8 3 6"/></svg>المعلمون</button>
@@ -2956,6 +2966,17 @@ $("bPrint").onclick=()=>printChooser();
 if(seedDemo){st.classes.forEach(c=>{st.cur=c.id;autoFill(true)});st.cur=st.classes[0].id;save()}
 {const c=cloudCfg();if(c.config&&!c.off){gateShow("wait");cloudInit().then(()=>{if(!CLOUD.auth)gateShow("err")})}else cloudSet("off")}
 try{tblEnsure()}catch(_){}{const rm=locked()?0:resolveClashes(true);render();if(rm)toast(`أُزيلت ${rm} حصة متعارضة من البيانات السابقة، وتظهر ضمن الحصص غير المدرجة`)}
+
+/* ===== تطبيق قابل للتثبيت (الجوال والكمبيوتر) ===== */
+(function(){const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if("serviceWorker" in navigator&&(location.protocol=="https:"||location.hostname=="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const b=$("bInstall");if(!b||standalone)return;let ev=null;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;b.hidden=false});
+  addEventListener("appinstalled",()=>{b.hidden=true;ev=null;toast("ثُبّت تطبيق الجدول المدرسي ✔")});
+  if(ios&&location.protocol=="https:")b.hidden=false;
+  b.onclick=async()=>{if(ev){ev.prompt();const r=await ev.userChoice.catch(()=>null);if(r?.outcome=="accepted")b.hidden=true;ev=null;return}
+    const w=modal("",()=>{});w.querySelector(".box").innerHTML=`<h3>تثبيت التطبيق</h3>${ios?`<ol class="steps"><li>افتح المنصة في متصفح <b>Safari</b>.</li><li>اضغط زر المشاركة <b>⬆︎</b> أسفل الشاشة.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol>`:`<ol class="steps"><li>في Chrome أو Edge اضغط القائمة <b>⋮</b>.</li><li>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li></ol>`}<div class="actions"><button data-close>تم</button></div>`}})();
 </script>
 </body>
 </html>
