@@ -266,6 +266,8 @@ table.pv{min-width:900px;background:#fff;color:#1d2733}
 table.pv td{cursor:default}
 /* قياس أبعاد الطباعة: نفس تنسيق الطباعة على ورقة A4 عرضية (277×190 مم) */
 body.pm .sheet.fitone{zoom:var(--pz,1)}
+body.pm .stage .sheet{zoom:var(--pz,1)!important}@media print{.stage .sheet{zoom:var(--pz,1)!important}}
+.stage.zoomed .sheet{max-width:none}
 body.pm .sheet{transform:none!important;width:1047px!important;min-width:0!important;padding:0!important;box-shadow:none!important}
 body.pm table.gen{min-width:0!important;font-size:9px}body.pm table.gen td{height:var(--rh,26px)}body.pm table.gen td .sj{font-size:7px}body.pm table.gen th.tn{width:120px}body.pm .gnote{display:none}
 body.pm .hl,body.pm .cf{animation:none!important}
@@ -837,8 +839,10 @@ window.addEventListener("beforeprint",fitPrint);
 var sheetScale=1;
 function fitSheet(){
   const sh=document.querySelector(".sheet"),stg=$("stage"),b=$("bFit");if(!sh||!stg)return;
-  sh.style.transform="";sh.style.width="";stg.style.height="";stg.classList.remove("scaled");sheetScale=1;
+  sh.style.transform="";sh.style.width="";sh.style.zoom="";stg.style.height="";stg.classList.remove("scaled","zoomed");sheetScale=1;
   const need=sh.scrollWidth,avail=stg.clientWidth,narrow=need>avail+2;b.hidden=!narrow;
+  // الجدول العام: التصغير بـ zoom داخل إطار قابل للتمرير حتى يبقى صف الأيام والحصص وعمود المعلمين ثابتين أثناء التمرير
+  if(narrow&&st.fit!==false&&document.body.classList.contains("vgen")&&CSS.supports("zoom","0.5")){sheetScale=avail/need;sh.style.width=need+"px";sh.style.zoom=sheetScale.toFixed(4);stg.classList.add("zoomed");b.textContent="🔍 الحجم الكامل";return}
   if(narrow&&st.fit!==false){sheetScale=avail/need;sh.style.width=need+"px";sh.style.transform=`scale(${sheetScale.toFixed(4)})`;
     stg.classList.add("scaled");stg.style.height=Math.ceil(sh.offsetHeight*sheetScale)+"px";b.textContent="🔍 الحجم الكامل"}
   else b.textContent="↔ ملاءمة الشاشة";
