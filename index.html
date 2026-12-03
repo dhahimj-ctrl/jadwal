@@ -40,6 +40,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
   .ico{min-width:72px;flex:0 0 auto;padding:8px}
 }
 .bar h1 small{font-size:14px;color:var(--ink);font-family:var(--body);font-weight:700;margin-inline-start:6px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--panel);cursor:pointer;vertical-align:middle}.bar h1 small:empty{display:none}
+.asets{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.asets .sub{margin:0}.asets .sub small{font-weight:500;color:var(--muted)}
+.asrow{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center}.asrow input{font-weight:700;background:var(--panel)}.asrow small{color:var(--muted);white-space:nowrap}
+.asrow.on input{border:2px solid var(--accent)}.asrow em{font-style:normal;font-size:12px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.asrow button{padding:5px 10px;font-size:13px}
+.asset{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;font-size:13px;padding-top:6px;border-top:1px dashed var(--line)}.asset .asbtns{display:flex;gap:6px;flex-wrap:wrap}.asset button{padding:5px 10px;font-size:13px}
+.asnew{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding-top:6px;border-top:1px dashed var(--line)}.asnew input{background:var(--panel)}
+@media (max-width:560px){.asnew{grid-template-columns:1fr}.asrow{grid-template-columns:1fr auto auto}.asrow small{display:none}}
+.asgpick{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;border:1px solid var(--accent);border-radius:8px;padding:3px 4px 3px 10px;background:var(--panel)}
+.asgpick select{width:auto;min-width:120px;font-weight:700;padding:4px 6px}
+@media print{.asgpick{display:none!important}}
 .tbcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.tbcard.on{border:2px solid var(--accent)}
 .tbcard .tbh{display:flex;align-items:center;gap:8px}.tbcard .tbh input{font-weight:800;flex:1}.tbcard .tbh em{font-style:normal;font-size:12px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:2px 10px;white-space:nowrap}
 .bar h1{font-family:var(--display);font-size:20px;margin:0;color:var(--accent);margin-inline-end:auto;align-self:center}
@@ -509,6 +520,7 @@ body.pm.nosj table.gen td .sj{display:none}body.pm.nosj table.gen td .c{font-siz
   </div>
   <div class="classbar">
     <div class="seg" role="tablist"><button id="vGen" role="tab">الجدول العام</button><button id="vCls" role="tab">جدول الفصل</button><button id="vTch" role="tab">جدول المعلم</button></div>
+    <span id="asgPick" class="asgpick" hidden title="الإسناد المعتمد لإعداد الجدول"><label for="asgSel">الإسناد المعتمد:</label><select id="asgSel"></select></span>
     <button id="bFit" hidden></button>
     <span id="clsPick"><label for="cSel">الفصل:</label><select id="cSel"></select></span><button id="shareC" hidden>📤 إرسال جداول الفصول</button>
     <span id="tchPick" hidden><button id="tPrev" aria-label="المعلم السابق">▶</button><label for="tSel">المعلم:</label><select id="tSel"></select><button id="tNext" aria-label="المعلم التالي">◀</button></span>
@@ -925,7 +937,7 @@ function markConflicts(){const M=conflictInfo();
   document.querySelectorAll("#tbl th[data-pk]").forEach(th=>{const L=M[th.dataset.pk];th.classList.toggle("cf",!!L);
     if(L)th.title=`تعارض — ${slotName(th.dataset.pk)}\n`+L.join("\n");else th.removeAttribute("title")})}
 function render(){
-  if(cleanWaits()+normalizeSplits())save();try{showTblName()}catch(_){}
+  if(cleanWaits()+normalizeSplits())save();try{showTblName()}catch(_){}try{showAsg()}catch(_){}
   if(!cls(st.cur))st.cur=st.classes[0]?.id||"";
   $("cSel").innerHTML=st.classes.map(c=>`<option value="${c.id}" ${c.id==st.cur?"selected":""}>${esc(c.n)}</option>`).join("")||"<option>لا توجد فصول</option>";
   $("vSchool").textContent=st.school||"اسم المدرسة";
@@ -1095,7 +1107,7 @@ $("bSchool").onclick=()=>{
    <label>اسم المدرسة<input id="fSchool" value="${esc(st.school)}"></label>
    <label>وكيل الشؤون التعليمية<input id="fDeputy" value="${esc(st.deputy)}"></label>
    <label>مدير المدرسة<input id="fPrincipal" value="${esc(st.principal)}"></label>
-   <p class="sub">أيام الدراسة وعدد الحصص في كل يوم</p>
+   <p class="sub">أيام الدراسة وعدد الحصص في كل يوم</p><p class="note">خاصة بالإسناد المعتمد «${esc(asgCur().name)}».</p>
    <div class="days">${st.days.map((d,i)=>`<div class="day"><label><input type="checkbox" id="dOn${i}" ${d.on?"checked":""}>${ALL_DAYS[i]}</label>
      <select id="dCnt${i}" aria-label="عدد حصص ${ALL_DAYS[i]}">${opts(10,d.count)}</select></div>`).join("")}</div>
    <p class="sub">نسخة احتياطية ونقل البيانات</p>
@@ -1224,6 +1236,7 @@ $("bAsg").onclick=()=>{
     if(t.dataset.tg){const a=st.assign.find(x=>x.id==t.dataset.tg);if(a){a.dbl=!a.dbl;save();draw();render();toast(a.dbl?"أصبحت حصص هذه المادة مزدوجة. اضغط «توزيع تلقائي» في الجدول العام لتطبيقها":"أصبحت حصص هذه المادة مفردة")}return}
     if(t.dataset.fd!=null){fD=t.dataset.fd=="1";draw();return}
     if(t.id=="aSum"){asgSummary();return}
+    if(asgClick(t,draw))return;
     if(t.id=="add"){
       const picked=[...w.querySelectorAll("#aC input:checked")].map(x=>x.value);
       if(!fT||!fS||!picked.length){msg="اختر المعلم ثم المادة ثم فصلًا واحدًا على الأقل.";draw();return}
@@ -1234,7 +1247,7 @@ $("bAsg").onclick=()=>{
     }
   });
   const box=w.querySelector(".box");
-  box.addEventListener("change",e=>{const wt=e.target.dataset?.wt2;if(wt){setWaitRank(wt,+e.target.dataset.wr,+e.target.value);save();draw();return}
+  box.addEventListener("change",e=>{if(asgRename(e.target))return;const wt=e.target.dataset?.wt2;if(wt){setWaitRank(wt,+e.target.dataset.wr,+e.target.value);save();draw();return}
     const id=e.target.dataset?.q;if(id==null)return;const t=teacher(id);if(!t)return;t.q=e.target.value?+e.target.value:null;save();draw()});
   function load(tid){return st.assign.filter(a=>a.tid==tid).reduce((n,a)=>n+W(subj(a.sid),a.cid),0)}
   // نصاب المعلم: يُختار من القائمة، ويُقارن به العدد المسند (تنبيه عند الزيادة أو النقص)
@@ -1250,6 +1263,7 @@ $("bAsg").onclick=()=>{
     const groups=st.teachers.map(t=>({t,items:st.assign.filter(a=>a.tid==t.id&&subj(a.sid)&&cls(a.cid))})).filter(g=>g.items.length);
     const totalNeed=st.subjects.reduce((a,s)=>a+st.classes.filter(c=>W(s,c.id)>0).length,0),done=st.assign.length;
     box.innerHTML=`<h3>إسناد المواد للمعلمين</h3>
+     ${asgBlock()}
      <button id="aSum" style="align-self:stretch">📋 ملخص الإسنادات وطباعته</button>
      ${st.teachers.length&&st.subjects.length&&st.classes.length?`
      <label>١. المعلم<select id="aT"><option value="">— اختر المعلم —</option>${st.teachers.map(t=>`<option value="${t.id}" ${t.id==fT?"selected":""}>${esc(t.n)} (${load(t.id)}${t.q?" من "+t.q:""})</option>`).join("")}</select></label>
@@ -1303,6 +1317,52 @@ $("bWait").onclick=()=>{
   draw();
 };
 
+/* ===== الإسنادات المحفوظة: حتى 5 إسنادات بأسماء داخل الجدول، يُعتمد واحد منها لإعداد الجدول ===== */
+const ASG_MAX=5;
+function asgEnsure(){if(!Array.isArray(st.asgSets)||!st.asgSets.length){st.asgSets=[{id:uid("as"),name:"الإسناد الأول",data:null}];st.asgId=st.asgSets[0].id}
+  if(!st.asgSets.some(a=>a.id==st.asgId))st.asgId=(st.asgSets.find(a=>!a.data)||st.asgSets[0]).id}
+const asgCur=()=>{asgEnsure();return st.asgSets.find(a=>a.id==st.asgId)};
+// الإسناد يحفظ أيضًا عدد الحصص الأسبوعية لكل مادة (لكل صف) وأيام الدراسة وعدد الحصص اليومية
+const asgPack=()=>{const sw={};for(const s of st.subjects)sw[s.id]={w:s.w,wg:s.wg||{}};return JSON.parse(JSON.stringify({assign:st.assign||[],waitR:st.waitR||{},waits:st.waits||{},sw,days:st.days}))};
+function asgApply(d){st.assign=d.assign||[];st.waitR=d.waitR||{};st.waits=d.waits||{};
+  if(d.sw)for(const s of st.subjects){const v=d.sw[s.id];if(v){s.w=v.w;s.wg={...(s.wg||{}),...(v.wg||{})}}}
+  if(Array.isArray(d.days)&&d.days.length==st.days.length)st.days=d.days.map(x=>({on:!!x.on,count:+x.count||0}));ensureGrades()}
+const daysTxt=()=>activeDays().map(d=>`${ALL_DAYS[d.i]} ${d.count}`).join("، ");
+// إعادة رسم النافذة السفلية بعد إغلاق نافذة فوقها
+function onDlgClose(fn){const n=document.querySelectorAll(".dlg").length;const mo=new MutationObserver(()=>{if(document.querySelectorAll(".dlg").length<n){mo.disconnect();fn()}});mo.observe(document.body,{childList:true})}
+function daysModal(){const w=modal(`<h3>أيام الدراسة وعدد الحصص اليومية</h3><p class="note">خاصة بالإسناد المعتمد «${esc(asgCur().name)}».</p>
+   <div class="days">${st.days.map((d,i)=>`<div class="day"><label><input type="checkbox" id="xOn${i}" ${d.on?"checked":""}>${ALL_DAYS[i]}</label><select id="xCnt${i}" aria-label="عدد حصص ${ALL_DAYS[i]}">${Array.from({length:10},(_,v)=>`<option ${v+1==d.count?"selected":""}>${v+1}</option>`).join("")}</select></div>`).join("")}</div>
+   <div class="actions"><button class="primary" id="xOk">حفظ</button><button data-close>إلغاء</button></div>`,(e,w)=>{if(e.target.id!="xOk")return;
+   st.days.forEach((d,i)=>{d.on=$("xOn"+i).checked;d.count=+$("xCnt"+i).value});save();w.remove();render();toast("حُفظ عدد الحصص اليومية لهذا الإسناد")})}
+// اعتماد إسناد: يُحفظ الإسناد الحالي في مكانه ثم يُحمّل المختار. الحصص الموزعة تبقى، وتُنقل المتعارضة إلى غير المدرجة
+function asgUse(id){const cur=asgCur(),to=st.asgSets.find(a=>a.id==id);if(!to||to===cur)return 0;
+  cur.data=asgPack();asgApply(to.data||{assign:[],waitR:{},waits:{}});to.data=null;st.asgId=id;
+  UNDO.length=0;updUndo();const n=resolveClashes(true,true);save();render();return n}
+function asgCreate(name,copy){asgEnsure();const t={id:uid("as"),name,data:copy?asgPack():{assign:[],waitR:{},waits:{}}};st.asgSets.push(t);return asgUse(t.id)}
+function asgDelete(id){const a=st.asgSets.find(x=>x.id==id);if(!a||a.id==st.asgId)return;st.asgSets=st.asgSets.filter(x=>x!==a);save()}
+function asgBlock(){asgEnsure();const cur=asgCur();
+  return `<div class="asets"><p class="sub">الإسنادات المحفوظة <small>(${st.asgSets.length} من ${ASG_MAX})</small></p>
+   ${st.asgSets.map(a=>{const on=a.id==cur.id,n=(on?st.assign:(a.data?.assign||[])).length;return `<div class="asrow ${on?"on":""}" data-as="${a.id}"><input data-asren value="${esc(a.name)}" aria-label="اسم الإسناد"><small>${n} إسناد</small>${on?`<em>المعتمد</em>`:`<button data-asuse>اعتماد</button><button class="del" data-asdel>حذف</button>`}</div>`}).join("")}
+   <div class="asset"><span><b>حصص الإسناد المعتمد:</b> ${esc(daysTxt())}</span><span class="asbtns"><button id="asDays">📅 الحصص اليومية</button><button id="asWeek">📚 الحصص الأسبوعية للمواد</button></span></div>
+   ${st.asgSets.length<ASG_MAX?`<div class="asnew"><input id="asName" placeholder="اسم الإسناد الجديد"><div class="seg tpk"><button data-ascopy="1" class="${asgCopy?"on":""}">نسخة من المعتمد</button><button data-ascopy="0" class="${asgCopy?"":"on"}">فارغ</button></div><button class="primary" id="asNew">➕ إسناد جديد</button></div>`:`<p class="note">وصلت إلى الحد الأقصى (${ASG_MAX} إسنادات). احذف إسنادًا لإضافة جديد.</p>`}</div>`}
+var asgCopy=true;
+// معالجة أزرار الإسنادات المحفوظة داخل نافذة الإسنادات؛ تُرجع true إذا عالجت الضغطة
+function asgClick(t,redraw){const row=t.closest("[data-as]"),a=row&&st.asgSets.find(x=>x.id==row.dataset.as);
+  if(t.dataset.ascopy!=null){asgCopy=t.dataset.ascopy=="1";redraw();return true}
+  if(t.id=="asDays"){daysModal();onDlgClose(redraw);return true}
+  if(t.id=="asWeek"){$("bSubj").click();onDlgClose(redraw);return true}
+  if(t.id=="asNew"){const name=cleanName($("asName").value);if(!name){toast("اكتب اسمًا للإسناد الجديد");$("asName").focus();return true}
+    if(st.asgSets.some(x=>norm(x.name)==norm(name))){toast("يوجد إسناد بهذا الاسم");return true}
+    const n=asgCreate(name,asgCopy);redraw();toast(`أُنشئ «${name}» وأصبح الإسناد المعتمد${n?` — نُقلت ${n} حصة متعارضة إلى غير المدرجة`:""}`);return true}
+  if(t.dataset.asuse!=null&&a){const n=asgUse(a.id);redraw();toast(`اعتُمد «${a.name}»${n?` — نُقلت ${n} حصة متعارضة إلى غير المدرجة`:""}`);return true}
+  if(t.dataset.asdel!=null&&a){arm(t,"تأكيد الحذف؟",()=>{asgDelete(a.id);redraw();toast(`حُذف «${a.name}»`)});return true}
+  return false}
+function asgRename(el){if(el.dataset.asren==null)return false;const a=st.asgSets.find(x=>x.id==el.closest("[data-as]").dataset.as),v=cleanName(el.value);
+  if(v&&!st.asgSets.some(x=>x!==a&&norm(x.name)==norm(v))){a.name=v;save();showAsg();toast("أُعيدت تسمية الإسناد")}else{el.value=a.name;if(v)toast("يوجد إسناد بهذا الاسم")}return true}
+// اسم الإسناد المعتمد بجانب أزرار العرض (لا يظهر في الطباعة)
+function showAsg(){const el=$("asgPick");if(!el)return;asgEnsure();const sel=$("asgSel");
+  sel.innerHTML=st.asgSets.map(a=>`<option value="${a.id}" ${a.id==st.asgId?"selected":""}>${esc(a.name)}</option>`).join("");el.hidden=false}
+
 /* ===== الجداول المحفوظة: كل جدول مستقل بمعلميه وإسناداته وإعداداته وتوزيعه ===== */
 // مفاتيح عامة لا تخص جدولًا بعينه (تبقى عند التنقل بين الجداول)
 const TBL_SKIP=["tables","tblId","archive","view","cur","curT","fit","paper","pNoBg","pNoSubj","xlFlip","tPer","pDay","pendMin","nid"];
@@ -1351,8 +1411,8 @@ $("bTbls").onclick=()=>{tblEnsure();let full=false;
     if(v&&!st.tables.some(x=>x!==tb&&norm(x.name)==norm(v))){tb.name=v;save();showTblName();toast("أُعيدت تسمية الجدول")}else{e.target.value=tb.name;if(v)toast("يوجد جدول بهذا الاسم")}});
   draw()};
 
-/* ===== الأرشيف: حتى خمس نسخ مسماة ومؤرخة من الجداول ===== */
-const ARCH_MAX=5;
+/* ===== الأرشيف: حتى عشر نسخ مسماة ومؤرخة من الجداول ===== */
+const ARCH_MAX=10;
 function archStats(d){let placed=0;for(const c of st.classes)placed+=Object.keys(d.cells?.[c.id]||{}).length;
   let need=0;for(const c of st.classes)for(const s of st.subjects)need+=W(s,c.id);return{placed,miss:Math.max(0,need-placed),waits:Object.keys(d.wslots||{}).length,ok:!!d.approved}}
 function fmtDate(iso){const d=new Date(iso);try{return d.toLocaleDateString("ar-SA",{day:"numeric",month:"long",year:"numeric"})+"هـ — "+d.toLocaleDateString("ar-SA-u-ca-gregory",{day:"numeric",month:"long",year:"numeric"})+"م — "+d.toLocaleTimeString("ar-SA",{hour:"numeric",minute:"2-digit"})}catch(_){return d.toLocaleString()}}
@@ -2148,7 +2208,7 @@ $("bSubj").onclick=()=>{
   function draw(){
     const cap=capacity(),G=st.grades;
     const tot=g=>st.subjects.reduce((a,s)=>a+(s.wg[g.id]||0),0);
-    box.innerHTML=`<h3>المواد</h3>
+    box.innerHTML=`<h3>المواد</h3><p class="note">عدد الحصص الأسبوعية خاص بالإسناد المعتمد «${esc(asgCur().name)}»، وأسماء المواد وألوانها مشتركة بين الإسنادات.</p>
      <p class="note">اختر عدد الحصص الأسبوعية لكل مادة في كل صف. اختر «—» إذا كانت المادة لا تُدرّس في ذلك الصف.</p>
      <div class="gtable"><table>
       <thead><tr><th></th><th>المادة</th>${G.map(g=>`<th>${esc(g.n)}</th>`).join("")}<th></th></tr></thead>
@@ -2971,6 +3031,7 @@ if(seedDemo){st.classes.forEach(c=>{st.cur=c.id;autoFill(true)});st.cur=st.class
 {const c=cloudCfg();if(c.config&&!c.off){gateShow("wait");cloudInit().then(()=>{if(!CLOUD.auth)gateShow("err")})}else cloudSet("off")}
 try{tblEnsure()}catch(_){}{const rm=locked()?0:resolveClashes(true);render();if(rm)toast(`أُزيلت ${rm} حصة متعارضة من البيانات السابقة، وتظهر ضمن الحصص غير المدرجة`)}
 
+$("asgSel").onchange=e=>{const a=st.asgSets.find(x=>x.id==e.target.value);const n=asgUse(e.target.value);if(a)toast(`اعتُمد «${a.name}»${n?` — نُقلت ${n} حصة متعارضة إلى غير المدرجة`:""}`)};
 /* ===== تطبيق قابل للتثبيت (الجوال والكمبيوتر) ===== */
 (function(){const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   if("serviceWorker" in navigator&&(location.protocol=="https:"||location.hostname=="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
