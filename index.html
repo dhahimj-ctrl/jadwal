@@ -1323,8 +1323,8 @@ function asgEnsure(){if(!Array.isArray(st.asgSets)||!st.asgSets.length){st.asgSe
   if(!st.asgSets.some(a=>a.id==st.asgId))st.asgId=(st.asgSets.find(a=>!a.data)||st.asgSets[0]).id}
 const asgCur=()=>{asgEnsure();return st.asgSets.find(a=>a.id==st.asgId)};
 // الإسناد يحفظ أيضًا عدد الحصص الأسبوعية لكل مادة (لكل صف) وأيام الدراسة وعدد الحصص اليومية
-const asgPack=()=>{const sw={};for(const s of st.subjects)sw[s.id]={w:s.w,wg:s.wg||{}};return JSON.parse(JSON.stringify({assign:st.assign||[],waitR:st.waitR||{},waits:st.waits||{},sw,days:st.days}))};
-function asgApply(d){st.assign=d.assign||[];st.waitR=d.waitR||{};st.waits=d.waits||{};
+const asgPack=()=>{const sw={};for(const s of st.subjects)sw[s.id]={w:s.w,wg:s.wg||{}};return JSON.parse(JSON.stringify({assign:st.assign||[],waitR:st.waitR||{},waits:st.waits||{},sw,days:st.days,wslots:st.wslots||{}}))};
+function asgApply(d){st.assign=d.assign||[];st.waitR=d.waitR||{};st.waits=d.waits||{};if(d.wslots)st.wslots=d.wslots;
   if(d.sw)for(const s of st.subjects){const v=d.sw[s.id];if(v){s.w=v.w;s.wg={...(s.wg||{}),...(v.wg||{})}}}
   if(Array.isArray(d.days)&&d.days.length==st.days.length)st.days=d.days.map(x=>({on:!!x.on,count:+x.count||0}));ensureGrades()}
 const daysTxt=()=>activeDays().map(d=>`${ALL_DAYS[d.i]} ${d.count}`).join("، ");
@@ -1338,7 +1338,7 @@ function daysModal(){const w=modal(`<h3>أيام الدراسة وعدد الح�
 function asgUse(id){const cur=asgCur(),to=st.asgSets.find(a=>a.id==id);if(!to||to===cur)return 0;
   cur.data=asgPack();asgApply(to.data||{assign:[],waitR:{},waits:{}});to.data=null;st.asgId=id;
   UNDO.length=0;updUndo();const n=resolveClashes(true,true);save();render();return n}
-function asgCreate(name,copy){asgEnsure();const t={id:uid("as"),name,data:copy?asgPack():{assign:[],waitR:{},waits:{}}};st.asgSets.push(t);return asgUse(t.id)}
+function asgCreate(name,copy){asgEnsure();const t={id:uid("as"),name,data:copy?asgPack():{assign:[],waitR:{},waits:{},wslots:{}}};st.asgSets.push(t);return asgUse(t.id)}
 function asgDelete(id){const a=st.asgSets.find(x=>x.id==id);if(!a||a.id==st.asgId)return;st.asgSets=st.asgSets.filter(x=>x!==a);save()}
 function asgBlock(){asgEnsure();const cur=asgCur();
   return `<div class="asets"><p class="sub">الإسنادات المحفوظة <small>(${st.asgSets.length} من ${ASG_MAX})</small></p>
