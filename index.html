@@ -498,6 +498,7 @@ body.pm.nosj table.gen td .sj{display:none}body.pm.nosj table.gen td .c{font-siz
     <button class="ico" id="bOut" hidden><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg>خروج</button>
     <div class="tools">
     <button class="ico" id="bInstall" hidden><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v8M8.5 11.5L12 15l3.5-3.5"/><path d="M10 19h4"/></svg>تثبيت التطبيق</button>
+    <button class="ico" id="bSave" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M8 3v5h7V3"/><rect x="7" y="13" width="10" height="7" rx="1"/></svg>حفظ ▾</button>
     <button class="ico" id="bTbls"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="15" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/><path d="M6.5 8h6M6.5 12h6"/></svg>الجداول المحفوظة</button>
     <button class="ico" id="bSchool"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>بيانات المدرسة</button>
     <button class="ico" id="bTeach"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14c2 .7 3 2.8 3 6"/></svg>المعلمون</button>
@@ -1383,6 +1384,45 @@ function tblOpen(id){const cur=tblCur(),to=st.tables.find(t=>t.id==id);if(!to||t
 function tblCreate(name,full){tblEnsure();const d=tblData();
   if(!full){d.cells={};(d.classes||[]).forEach(c=>d.cells[c.id]={});d.extra=[];d.wslots={};d.approved=null}
   const t={id:uid("tb"),name,at:new Date().toISOString(),data:d};st.tables.push(t);tblOpen(t.id);return t}
+// حفظ باسم: جدول جديد من الجدول الحالي أو من جدول سابق، بإسناده أو بإسناد آخر أو بإسناد جديد فارغ
+function tblSaveAs(name,srcId,asg,full,asgName){tblEnsure();const cur=tblCur();
+  const d=srcId==cur.id?tblData():JSON.parse(JSON.stringify(st.tables.find(t=>t.id==srcId)?.data||tblData()));
+  const t={id:uid("tb"),name,at:new Date().toISOString(),data:d};st.tables.push(t);tblOpen(t.id);
+  let moved=0;
+  if(asg=="new")moved=asgCreate(asgName||("إسناد "+name),false);else if(asg&&asg!=st.asgId)moved=asgUse(asg);
+  if(!full){st.classes.forEach(c=>st.cells[c.id]={});st.extra=[];st.wslots={};st.approved=null}
+  save();render();return moved}
+function saveNow(){tblEnsure();const t=tblCur();t.at=new Date().toISOString();save();toast(`حُفظ «${t.name}» ✔`)}
+function saveAsModal(){tblEnsure();const cur=tblCur();let src=cur.id,full=true;
+  const setsOf=id=>{if(id==cur.id){asgEnsure();return{list:st.asgSets,act:st.asgId}}const d=st.tables.find(t=>t.id==id)?.data||{};return{list:Array.isArray(d.asgSets)&&d.asgSets.length?d.asgSets:[{id:"",name:"الإسناد الحالي"}],act:d.asgId||""}};
+  const w=modal("",(e,w)=>{const t=e.target;
+    if(t.dataset.full!=null){full=t.dataset.full=="1";draw();return}
+    if(t.id=="saGo"){const name=cleanName($("saName").value);if(!name){toast("اكتب اسمًا للجدول");$("saName").focus();return}
+      if(st.tables.some(x=>norm(x.name)==norm(name))){toast("يوجد جدول بهذا الاسم. اختر اسمًا آخر");return}
+      if(st.tables.length>=TBL_MAX){toast(`الحد الأقصى ${TBL_MAX} جداول. احذف جدولًا من «الجداول المحفوظة»`);return}
+      const asg=$("saAsg").value,an=asg=="new"?cleanName($("saAsgName")?.value||""):"";
+      const moved=tblSaveAs(name,src,asg,full,an);w.remove();toast(`حُفظ «${name}» وهو الجدول المفتوح الآن${moved?` — نُقلت ${moved} حصة متعارضة إلى غير المدرجة`:""}`)}});
+  const box=w.querySelector(".box");
+  function draw(){const keep={n:$("saName")?.value||"",a:$("saAsg")?.value,an:$("saAsgName")?.value||""};const S=setsOf(src);
+    box.innerHTML=`<h3>حفظ باسم</h3>
+     <p class="note">يُنشأ جدول جديد محفوظ باسمه ويُفتح للعمل عليه، ويبقى «${esc(cur.name)}» وبقية الجداول المحفوظة كما هي.</p>
+     <label>اسم الجدول الجديد<input id="saName" placeholder="مثال: جدول الفصل الدراسي الثاني" value="${esc(keep.n)}"></label>
+     <label>إنشاؤه من<select id="saSrc">${st.tables.map(t=>`<option value="${t.id}" ${t.id==src?"selected":""}>${t.id==cur.id?"الجدول الحالي: ":"جدول سابق: "}${esc(t.name)}</option>`).join("")}</select></label>
+     <label>الإسناد<select id="saAsg">${S.list.map(a=>`<option value="${a.id}" ${(keep.a=="new"?false:S.list.some(x=>x.id==keep.a)?keep.a==a.id:a.id==S.act)?"selected":""}>${esc(a.name)}${a.id==S.act?" (المعتمد)":""}</option>`).join("")}${st.asgSets&&S.list.length>=ASG_MAX?"":`<option value="new" ${keep.a=="new"?"selected":""}>➕ إسناد جديد فارغ</option>`}</select></label>
+     <label id="saAN" hidden>اسم الإسناد الجديد<input id="saAsgName" placeholder="مثال: إسناد الفصل الثاني" value="${esc(keep.an)}"></label>
+     <p class="sub">توزيع الحصص</p>
+     <div class="seg tpk"><button data-full="1" class="${full?"on":""}">مع توزيع الحصص وجدول الانتظار</button><button data-full="0" class="${full?"":"on"}">جدول فارغ (بدون توزيع)</button></div>
+     <p class="note">ينتقل مع الجدول الجديد: المعلمون والفصول والمواد والشروط والإسنادات المحفوظة وبيانات المدرسة.</p>
+     <div class="actions"><button class="primary" id="saGo">💾 حفظ</button><button data-close>إلغاء</button></div>`;
+    $("saSrc").onchange=e=>{src=e.target.value;draw()};
+    $("saAsg").onchange=e=>{$("saAN").hidden=e.target.value!="new"};$("saAN").hidden=$("saAsg").value!="new"}
+  draw();setTimeout(()=>$("saName")?.focus(),50)}
+function saveMenu(btn){document.querySelector(".savemenu")?.remove();const R=btn.getBoundingClientRect(),m=document.createElement("div");m.className="cellmenu savemenu";m.setAttribute("role","menu");
+  m.innerHTML=`<div class="ttl">${esc(tblCur().name)}</div><button data-sm="save" role="menuitem">💾 حفظ</button><button data-sm="as" role="menuitem">📄 حفظ باسم…</button><button data-sm="list" role="menuitem">🗂 الجداول المحفوظة</button>`;
+  document.body.appendChild(m);const mw=m.offsetWidth;m.style.top=Math.min(R.bottom+4,innerHeight-m.offsetHeight-8)+"px";m.style.left=Math.max(8,Math.min(R.right-mw,innerWidth-mw-8))+"px";
+  const close=()=>{m.remove();removeEventListener("pointerdown",out,true)},out=e=>{if(!m.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))close()};
+  setTimeout(()=>addEventListener("pointerdown",out,true),0);
+  m.onclick=e=>{const a=e.target.closest("[data-sm]")?.dataset.sm;if(!a)return;close();if(a=="save")saveNow();else if(a=="as")saveAsModal();else $("bTbls").click()}}
 function tblStats(d){let placed=0;for(const c of d.classes||[])placed+=Object.keys(d.cells?.[c.id]||{}).length;return{t:(d.teachers||[]).length,c:(d.classes||[]).length,a:(d.assign||[]).length,p:placed,ok:!!d.approved}}
 function showTblName(){const el=$("tblNm");if(!el)return;const t=Array.isArray(st.tables)&&st.tables.find(x=>x.id==st.tblId);el.textContent=t?t.name:"";el.title="الجداول المحفوظة";el.onclick=()=>$("bTbls").click()}
 $("bTbls").onclick=()=>{tblEnsure();let full=false;
@@ -3031,6 +3071,8 @@ if(seedDemo){st.classes.forEach(c=>{st.cur=c.id;autoFill(true)});st.cur=st.class
 {const c=cloudCfg();if(c.config&&!c.off){gateShow("wait");cloudInit().then(()=>{if(!CLOUD.auth)gateShow("err")})}else cloudSet("off")}
 try{tblEnsure()}catch(_){}{const rm=locked()?0:resolveClashes(true);render();if(rm)toast(`أُزيلت ${rm} حصة متعارضة من البيانات السابقة، وتظهر ضمن الحصص غير المدرجة`)}
 
+$("bSave").onclick=e=>{const ex=document.querySelector(".savemenu");if(ex){ex.remove();return}saveMenu(e.currentTarget)};
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="s"){e.preventDefault();if(e.shiftKey)saveAsModal();else saveNow()}});
 $("asgSel").onchange=e=>{const a=st.asgSets.find(x=>x.id==e.target.value);const n=asgUse(e.target.value);if(a)toast(`اعتُمد «${a.name}»${n?` — نُقلت ${n} حصة متعارضة إلى غير المدرجة`:""}`)};
 /* ===== تطبيق قابل للتثبيت (الجوال والكمبيوتر) ===== */
 (function(){const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
