@@ -51,6 +51,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 .asgpick{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;border:1px solid var(--accent);border-radius:8px;padding:3px 4px 3px 10px;background:var(--panel)}
 .asgpick select{width:auto;min-width:120px;font-weight:700;padding:4px 6px}
 @media print{.asgpick{display:none!important}}
+.updbar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:70;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:8px 10px 8px 14px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
+.updbar button{background:#fff;color:#1f6f5c;border:0;padding:6px 12px}
+@media print{.updbar{display:none!important}}
 .tbcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.tbcard.on{border:2px solid var(--accent)}
 .tbcard .tbh{display:flex;align-items:center;gap:8px}.tbcard .tbh input{font-weight:800;flex:1}.tbcard .tbh em{font-style:normal;font-size:12px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:2px 10px;white-space:nowrap}
 .bar h1{font-family:var(--display);font-size:20px;margin:0;color:var(--accent);margin-inline-end:auto;align-self:center}
@@ -3074,6 +3077,11 @@ try{tblEnsure()}catch(_){}{const rm=locked()?0:resolveClashes(true);render();if(
 $("bSave").onclick=e=>{const ex=document.querySelector(".savemenu");if(ex){ex.remove();return}saveMenu(e.currentTarget)};
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="s"){e.preventDefault();if(e.shiftKey)saveAsModal();else saveNow()}});
 $("asgSel").onchange=e=>{const a=st.asgSets.find(x=>x.id==e.target.value);const n=asgUse(e.target.value);if(a)toast(`اعتُمد «${a.name}»${n?` — نُقلت ${n} حصة متعارضة إلى غير المدرجة`:""}`)};
+/* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
+const APP_VER="2026-12-07a";
+async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
+  if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
+setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 /* ===== تطبيق قابل للتثبيت (الجوال والكمبيوتر) ===== */
 (function(){const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   if("serviceWorker" in navigator&&(location.protocol=="https:"||location.hostname=="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
