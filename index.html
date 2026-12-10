@@ -570,7 +570,7 @@ const ALL_DAYS=["الأحد","الاثنين","الثلاثاء","الأربعا
 const ORD=["الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة","الثامنة","التاسعة","العاشرة"];
 const PAL=["#d7eee3","#e4f1d6","#fbe7cf","#d6e6f7","#e3dcf5","#fbdada","#f6efc9","#d3f0f2","#e9e9e9","#f7dcef","#dfe8c8","#f3e0cc"];
 const KEY="timetable-v3";
-const RDEF={minFirst:1,maxFirst:3,maxLast:3,minConsec:2,maxConsec:3,maxDay:6,minDay:2,double:1};
+const RDEF={minFirst:1,maxFirst:3,maxLast:3,minConsec:2,maxConsec:3,maxDay:6,minDay:2,minEnd:6,double:1};
 const RT={
   minFirst:{n:"العدد الأدنى للحصص الأولى للمعلم",u:"حصة أولى في الأسبوع على الأقل"},
   maxFirst:{n:"العدد الأقصى للحصص الأولى للمعلم",u:"حصة أولى في الأسبوع كحد أقصى"},
@@ -580,6 +580,7 @@ const RT={
   maxDay:{n:"العدد الأقصى لحصص المعلم في اليوم الواحد",u:"حصص في اليوم كحد أقصى",days:1},
   noSame:{n:"معلمون لا تكون حصصهم في نفس التوقيت",u:"",grp:1},
   minDay:{n:"العدد الأدنى لحصص المعلم في اليوم الواحد",u:"حصص في اليوم على الأقل",days:1},
+  minEnd:{n:"أدنى حصة ينتهي عندها يوم المعلم",u:"يمتد يومه الدراسي حتى هذه الحصة على الأقل",days:1},
   exclude:{n:"الحصص المستثناة للمعلم",u:""}};
 
 
@@ -2166,6 +2167,8 @@ function checkRule(r,tid,m){
     case"minConsec":{const n=R.filter(x=>x<r.v).length;return n?`${n} تتابع أقل من ${r.v}`:""}
     case"maxConsec":{const x=Math.max(0,...R);return x>r.v?`${x} متتالية`:""}
     case"maxDay":{const bad=(r.days||[]).filter(d=>(days[d]||[]).length>r.v);return bad.length?bad.map(d=>`${ALL_DAYS[d]} ${days[d].length}`).join("، "):""}
+    case"minEnd":{const bad=(r.days||[]).filter(d=>{if(!st.days[d]?.on)return false;const ps=(days[d]||[]).slice();for(const key in st.wslots||{})if(key.startsWith(tid+"|"+d+"-"))ps.push(+key.split("-")[1]);return ps.length&&Math.max(...ps)+1<Math.min(r.v,st.days[d].count)});
+      return bad.length?bad.map(d=>`${ALL_DAYS[d]} ينتهي بالحصة ${Math.max(...(days[d]||[]))+1}`).join("، "):""}
     case"minDay":{const bad=(r.days||[]).filter(d=>st.days[d].on&&(days[d]||[]).length<r.v);return bad.length?bad.map(d=>`${ALL_DAYS[d]} ${(days[d]||[]).length}`).join("، "):""}
     case"double":{const bad=[];for(const a of st.assign){if(a.tid!=tid||(r.sid&&a.sid!=r.sid))continue;const sb=subj(a.sid),c=cls(a.cid);if(!sb||!c||W(sb,c.id)<2)continue;
       const C=st.cells[c.id]||{},n=activeDays().reduce((x,d)=>x+(pairsIn(C,a.sid,d.i)?1:0),0),need=Math.min(r.v,Math.floor(W(sb,c.id)/2));if(n<need)bad.push(`${shortCls(c)} ${shortSubj(sb)} ${n}/${need}`)}
@@ -2220,8 +2223,9 @@ $("bRules").onclick=()=>{
       const avail=st.teachers.filter(x=>!r.tids.includes(x.id)),freeAll=avail.filter(x=>!otherRule(r,x.id));
       return `<div class="rule" data-id="${r.id}">
        <h4><span>${T.n}${tot[r.type]>1?` <small style="color:var(--accent)">(${n})</small>`:""}</span><span style="display:flex;gap:4px"><button data-dup title="نسخة أخرى من هذا الشرط لمعلمين آخرين">+ مرة أخرى</button><button class="del" data-delr>حذف</button></span></h4>
-       ${r.type=="exclude"?grid(r):T.grp?`<p class="note">أضف المعلمين الذين لا تريد أن تكون حصصهم في الوقت نفسه؛ لا يدرّس اثنان منهم في الحصة نفسها. لمجموعة أخرى استخدم «+ مرة أخرى».</p>`:`<div class="ctl"><span>القيمة</span><select data-v aria-label="القيمة">${opts(10,r.v,r.type=="minFirst"?0:1)}${r.type=="double"?`<option value="99" ${r.v==99?"selected":""}>كل الحصص</option>`:""}</select><span>${T.u}</span></div>`}
+       ${r.type=="exclude"?grid(r):T.grp?`<p class="note">أضف المعلمين الذين لا تريد أن تكون حصصهم في الوقت نفسه؛ لا يدرّس اثنان منهم في الحصة نفسها. لمجموعة أخرى استخدم «+ مرة أخرى».</p>`:`<div class="ctl" ${r.type=="minEnd"?'style="grid-template-columns:auto 150px 1fr"':""}><span>القيمة</span><select data-v aria-label="القيمة">${r.type=="minEnd"?Array.from({length:Math.max(7,...activeDays().map(d=>d.count))},(_,i)=>`<option value="${i+1}" ${i+1==r.v?"selected":""}>الحصة ${ORD[i]||i+1}</option>`).join(""):opts(10,r.v,r.type=="minFirst"?0:1)}${r.type=="double"?`<option value="99" ${r.v==99?"selected":""}>كل الحصص</option>`:""}</select><span>${T.u}</span></div>`}
        ${T.sub?`<div class="ctl" style="grid-template-columns:auto 1fr"><span>المادة</span><select data-sub aria-label="المادة"><option value="">كل مواد المعلم</option>${st.subjects.map(x=>`<option value="${x.id}" ${x.id==r.sid?"selected":""}>${esc(x.n)}</option>`).join("")}</select></div><p class="note">تُوضع حصتان متتاليتان للمعلم في الفصل نفسه والمادة نفسها، حتى لو كان نصاب المادة أقل من أيام الأسبوع. اختر «كل الحصص» لتكون جميع حصص المادة مزدوجة (والحصة الفردية الزائدة منفردة). يطبّقها «توزيع تلقائي» في الجدول العام.</p>`:""}
+       ${r.type=="minEnd"?`<p class="note">لا ينتهي جدول المعلم في اليوم قبل الحصة المختارة؛ أي تكون آخر حصة له في يومه هي هذه الحصة أو ما بعدها (وتُحتسب حصة الانتظار). لا يُطبَّق على يوم ليس للمعلم فيه حصص.</p>`:""}
        ${T.days?`<div class="ctl" style="grid-template-columns:auto 1fr"><span>الأيام</span><div class="checks">${activeDays().map(d=>`<label><input type="checkbox" data-day="${d.i}" ${r.days.includes(d.i)?"checked":""}>${ALL_DAYS[d.i]}</label>`).join("")}</div></div>`:""}
        <div class="addT"><select class="pickT" aria-label="اختر معلمًا"><option value="">— إضافة معلم لهذا الشرط —</option>${avail.map(x=>{const o=otherRule(r,x.id),od=T.days?st.rules.filter(y=>y!==r&&y.type==r.type&&y.tids.includes(x.id)):[];return `<option value="${x.id}">${esc(x.n)}${o?` (حاليًا: ${o.v})`:""}${od.length?` (له ${od.map(y=>y.v).join("/")} في أيام أخرى)`:""}</option>`}).join("")}</select><button class="primary" data-addt>إضافة</button></div>
        ${freeAll.length>1?`<button data-all="1">إضافة كل المعلمين غير المضافين</button>`:""}
@@ -2937,13 +2941,17 @@ function makeSolver(fresh){
   // شرط الحد الأدنى لحصص المعلم في اليوم: يُعامل كهدف يسعى التوزيع لتحقيقه
   const MINR=[];for(const[t,R]of Object.entries(RT_))for(const r of R)if(r.type=="minDay")for(const d of days)if(onDayOf(r,d.i))MINR.push([t,d.i,r.v]);
   const minDef=()=>{let n=0;for(const[t,d,v]of MINR)n+=Math.max(0,v-dayPs(t,d).length);return n};
+  // شرط أدنى حصة ينتهي عندها يوم المعلم: هدف مرن (آخر حصة للمعلم في اليوم لا تكون قبل الحصة المحددة)
+  const ENDR=[];for(const[t,R]of Object.entries(RT_))for(const r of R)if(r.type=="minEnd")for(const d of days)if(onDayOf(r,d.i))ENDR.push([t,d.i,Math.min(r.v,d.count)-1]);
+  const endDef=()=>{let n=0;for(const[t,d,v]of ENDR){const ps=dayPs(t,d);if(ps.length&&ps[ps.length-1]<v)n++}return n};
+  const endGain=(t,d,p)=>{for(const[t2,d2,v]of ENDR)if(t2==t&&d2==d&&p>=v){const ps=dayPs(t,d);if(!ps.length||ps[ps.length-1]<v)return 1}return 0};
   const minNeed=(t,d)=>{let n=0;for(const[t2,d2,v]of MINR)if(t2==t&&d2==d)n=Math.max(n,v-dayPs(t,d).length);return n};
   const subjOnDay=(cid,sid,d)=>{let n=0;for(let p=0;p<st.days[d].count;p++)if(C[cid][d+"-"+p]?.sid==sid)n++;return n};
   const filledOnDay=(cid,d)=>{let n=0;for(let p=0;p<st.days[d].count;p++)if(C[cid][d+"-"+p])n++;return n};
   function fits(cid,x,d,p){const k=d+"-"+p;if(C[cid][k])return false;if(!sameDayOK(C[cid],x.sid,d,p,cap[cid][x.sid]||1,dbl[cid+"|"+x.sid]||0,ext[cid+"|"+x.sid]||0))return false;
     const t=tOf(x,cid);if(t){if(tOcc[t]?.[k])return false;if(!ruleOK(t,d,p))return false}return true}
   function bestSlot(cid,x){let b=null,bs=1e9;for(const[d,p]of slots){if(!fits(cid,x,d,p))continue;
-    const t=MINR.length?tOf(x,cid):"",sc=subjOnDay(cid,x.sid,d)*100+filledOnDay(cid,d)*6+p*.3+Math.random()*8-(t?minNeed(t,d)*30:0)+(ext[cid+"|"+x.sid]&&subjOnDay(cid,x.sid,d)+1>=cap[cid][x.sid]?hvOn(tOf(x,cid),d,cid)*60:0);if(sc<bs){bs=sc;b=d+"-"+p}}return b}
+    const t=MINR.length||ENDR.length?tOf(x,cid):"",sc=(t&&ENDR.length?-endGain(t,d,p)*35:0)+subjOnDay(cid,x.sid,d)*100+filledOnDay(cid,d)*6+p*.3+Math.random()*8-(t&&MINR.length?minNeed(t,d)*30:0)+(ext[cid+"|"+x.sid]&&subjOnDay(cid,x.sid,d)+1>=cap[cid][x.sid]?hvOn(tOf(x,cid),d,cid)*60:0);if(sc<bs){bs=sc;b=d+"-"+p}}return b}
   let pairsAfterPhase1=0;const totalPairs=DB.reduce((a,[cid,sid])=>a+dbl[cid+"|"+sid],0);
   // في وضع «إكمال»: حصص المواد المزدوجة المنفردة تُرفع أولًا لتُوزَّع أزواجًا قبل غيرها
   if(!fresh)for(const[cid,sid]of DB){const want=dbl[cid+"|"+sid];let have=0;for(const d of days)if(pairsIn(C[cid],sid,d.i))have++;if(have>=want)continue;
@@ -2953,7 +2961,7 @@ function makeSolver(fresh){
   // تكرار فصلين للمعلم نفسه في اليوم نفسه (هدف مرن)
   const heavyPen=()=>{if(HV.length<2)return 0;const m={};for(const[cid,sid,t]of HV){const cp=cap[cid][sid];for(const d of days)if(subjDayN(C[cid],sid,d.i)>=cp){const k=t+"|"+d.i;m[k]=(m[k]||0)+1}}let n=0;for(const v of Object.values(m))if(v>1)n+=v-1;return n};
   const hvOn=(t,d,cid)=>{let n=0;for(const[c2,s2,t2]of HV)if(t2==t&&c2!=cid&&subjDayN(C[c2],s2,d)>=cap[c2][s2])n++;return n};
-  const score=()=>missingCount()*10+deficit()*15+(MINR.length?minDef()*4:0)+heavyPen()*3;
+  const score=()=>missingCount()*10+deficit()*15+(MINR.length?minDef()*4:0)+(ENDR.length?endDef()*4:0)+heavyPen()*3;
   const missingCount=()=>{let n=0;for(const c of st.classes)for(const s of st.subjects){const v=need[c.id][s.id];if(v>0)n+=v}return n};
   const missingList=()=>{const L=[];for(const c of st.classes)for(const s of st.subjects){const v=need[c.id][s.id];for(let i=0;i<v;i++)L.push([c.id,s.id])}return L};
   // التوزيع الأولي: المواد ذات المعلمين الأكثر نصابًا أولًا
@@ -2979,11 +2987,22 @@ function makeSolver(fresh){
     return false}
   // خطوة تحسين: إدراج حصة ناقصة في خانة مع إزاحة ما يعيقها ثم إعادة وضع المُزاح
   // تبديل عشوائي بين حصتين في فصل واحد (إن كان مسموحًا) لتنويع الترتيب وفتح أماكن جديدة
-  function shuffleMove(){const c=st.classes[Math.floor(Math.random()*st.classes.length)].id,useS=MINR.length||HV.length>1,sc0=useS?score():DB.length?deficit():0;
+  function shuffleMove(){const c=st.classes[Math.floor(Math.random()*st.classes.length)].id,useS=MINR.length||ENDR.length||HV.length>1,sc0=useS?score():DB.length?deficit():0;
     const[d1,p1]=slots[Math.floor(Math.random()*slots.length)],[d2,p2]=slots[Math.floor(Math.random()*slots.length)],k1=d1+"-"+p1,k2=d2+"-"+p2;if(k1==k2||LK(c,k1)||LK(c,k2))return;
     journal=[];const a=take(c,k1),b=take(c,k2);if(!a&&!b){journal=null;return}
     if((!b||fits(c,b,d1,p1))&&(b&&put(c,k1,b),true)&&(!a||fits(c,a,d2,p2))){if(a)put(c,k2,a);if(useS?score()>sc0:(DB.length&&deficit()>sc0))rollback();else journal=null}else rollback()}
   // حركة الحد الأدنى اليومي: نقل حصة للمعلم من يوم آخر إلى يوم ينقصه (مع تبديل حصة الفصل في الخانة الهدف)
+  // حركة نهاية اليوم: نقل حصة للمعلم إلى حصة متأخرة في يوم ينتهي فيه مبكرًا (مع تبديل حصة الفصل في الخانة الهدف)
+  function endMove(){const L=ENDR.filter(([t,d,v])=>{const ps=dayPs(t,d);return ps.length&&ps[ps.length-1]<v});if(!L.length)return false;
+    const[t,d,v]=L[Math.floor(Math.random()*L.length)],o=tOcc[t]||{},all=Object.keys(o).filter(k=>!LK(o[k],k)),same=all.filter(k=>+k.split("-")[0]==d),src=same.length&&Math.random()<.75?same:all;if(!src.length)return true;
+    const k1=src[Math.floor(Math.random()*src.length)],cid=o[k1],[d1,p1]=k1.split("-").map(Number),dd=st.days[d],p2=v+Math.floor(Math.random()*Math.max(1,dd.count-v)),k2=d+"-"+p2;
+    if(k1==k2||LK(cid,k2)||!ruleOK2(t,d,p2))return true;
+    const before=score();journal=[];const a=take(cid,k1),b=take(cid,k2);const ev=[];
+    if(tOcc[t]?.[k2]){const c2=tOcc[t][k2];if(LK(c2,k2)){rollback();return true}ev.push([c2,take(c2,k2)])}
+    if(!fits(cid,a,d,p2)){rollback();return true}put(cid,k2,a);
+    if(b){if(fits(cid,b,d1,p1))put(cid,k1,b);else ev.push([cid,b])}
+    for(const[c2,y]of ev)if(y)placeChain(c2,y,2);
+    const dl=score()-before;if(dl>0&&Math.random()>=Math.exp(-dl/Math.max(.02,temp*10)))rollback();else journal=null;return true}
   function minMove(){const L=MINR.filter(([t,d,v])=>dayPs(t,d).length<v);if(!L.length)return false;
     const[t,d]=L[Math.floor(Math.random()*L.length)],o=tOcc[t]||{},src=Object.keys(o).filter(k=>+k.split("-")[0]!=d&&!LK(o[k],k));if(!src.length)return true;
     const k1=src[Math.floor(Math.random()*src.length)],cid=o[k1],[d1,p1]=k1.split("-").map(Number),dd=st.days[d],p2=Math.floor(Math.random()*dd.count),k2=d+"-"+p2;
@@ -3008,7 +3027,7 @@ function makeSolver(fresh){
       const[,pp]=k.split("-").map(Number);if(!fits(cid,x,d,pp)){rollback();return true}put(cid,k,{sid,tid:""})}
     for(const[c2,y]of ev)if(y)placeChain(c2,y,2);
     const dl=score()-before;if(dl>0&&Math.random()>=Math.exp(-dl/Math.max(.02,temp*10)))rollback();else journal=null;return true}
-  function step(){if(Math.random()<.5)shuffleMove();if(DB.length&&Math.random()<.4){pairMove();return score()}const L=missingList();if(MINR.length&&(!L.length||Math.random()<.35)){minMove();return score()}if(!L.length)return score();const[cid,sid]=L[Math.floor(Math.random()*L.length)],x={sid,tid:""},t=tOf(x,cid);
+  function step(){if(Math.random()<.5)shuffleMove();if(DB.length&&Math.random()<.4){pairMove();return score()}const L=missingList();if(MINR.length&&(!L.length||Math.random()<.35)){minMove();return score()}if(ENDR.length&&(!L.length||Math.random()<.3)){endMove();return score()}if(!L.length)return score();const[cid,sid]=L[Math.floor(Math.random()*L.length)],x={sid,tid:""},t=tOf(x,cid);
     // اختيار الخانة: عيّنة من الخانات، وتُفضَّل التي تُزيح أقل عدد من الحصص وتحقق شروط المعلم
     let d,p,bc=1e9;for(let i=0;i<6;i++){const[dd,pp]=slots[Math.floor(Math.random()*slots.length)],kk=dd+"-"+pp;if(t&&!ruleOK2(t,dd,pp))continue;
       const c=(C[cid][kk]?1:0)+(t&&tOcc[t]?.[kk]?1:0)+(t&&!ruleOK(t,dd,pp)?.5:0)+Math.random()*.6;if(c<bc){bc=c;d=dd;p=pp}}
@@ -3039,7 +3058,7 @@ function makeSolver(fresh){
   const restore=j=>{for(const[id,v]of JSON.parse(j))st.cells[id]=v};
   // قيود ثابتة لا تتغير بالإزاحة (الحصص المستثناة)
   function ruleOK2(t,d,p){const R=RT_[t];if(!R)return true;const k=d+"-"+p;return !R.some(r=>r.type=="exclude"&&r.slots.includes(k))}
-  return{greedy,step,missingCount,deficit,minDef,heavyPen,hasMin:MINR.length>0,score,setTemp,snapshot,restore,totalPairs,phase1:()=>pairsAfterPhase1};
+  return{greedy,step,missingCount,deficit,minDef,heavyPen,hasMin:MINR.length>0||ENDR.length>0,endDef,score,setTemp,snapshot,restore,totalPairs,phase1:()=>pairsAfterPhase1};
 }
 function runSmartFill(fresh){
   document.querySelectorAll(".dlg").forEach(d=>d.remove());
@@ -3128,7 +3147,7 @@ $("bSave").onclick=e=>{const ex=document.querySelector(".savemenu");if(ex){ex.re
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="s"){e.preventDefault();if(e.shiftKey)saveAsModal();else saveNow()}});
 $("asgSel").onchange=e=>{const a=st.asgSets.find(x=>x.id==e.target.value);const n=asgUse(e.target.value);if(a)toast(`اعتُمد «${a.name}»${n?` — نُقلت ${n} حصة متعارضة إلى غير المدرجة`:""}`)};
 /* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
-const APP_VER="2026-12-10f";
+const APP_VER="2026-12-10g";
 async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
   if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
