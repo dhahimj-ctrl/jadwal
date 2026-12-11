@@ -944,7 +944,7 @@ function autoWaits(){snap("توزيع الانتظار");cleanWaits();
   for(let r=1;r<=per;r++){const order=slots.slice().sort(()=>Math.random()-.5);
     for(const[d,p]of order){const k=d+"-"+p;if(slotRanks(k)[r]||waitExcl(k,r))continue;
       // يُستبعد من يصل بالانتظار إلى خمس حصص متتالية، ويُقدَّم الأقل حصصًا متتالية (فيأخذ منتظر 1، والأكثر منتظر 2 ثم 3)
-      const cand=st.teachers.filter(t=>need(t.id,r)&&!occ[t.id]?.[k]&&!waitRank(t.id,k)&&!excludedAt(t.id,k)&&!waitExcl(k,r,t.id)&&run(t.id,d,p)<5);if(!cand.length)continue;
+      const cand=st.teachers.filter(t=>need(t.id,r)&&!occ[t.id]?.[k]&&!waitRank(t.id,k)&&!excludedAt(t.id,k)&&!waitExcl(k,r,t.id)&&run(t.id,d,p)<5&&(!st.waitDayMax||wDay(t.id,d)<st.waitDayMax));if(!cand.length)continue;
       const left=t=>remR[t]?remR[t][r-1]:rem[t];
       cand.forEach(t=>t._run=run(t.id,d,p));
       cand.sort((a,b)=>(a._run-b._run)*100+(wDay(a.id,d)-wDay(b.id,d))*10+(left(b.id)-left(a.id))+(Math.random()-.5));
@@ -1346,6 +1346,7 @@ $("bWait").onclick=()=>{
     box.innerHTML=`<h3>إسناد الانتظار</h3>
      <p class="note">حدّد عدد حصص الانتظار الأسبوعية لكل معلم. يُوزَّع الانتظار في أوقات فراغ المعلم فقط، وبترتيب منتظر 1 ثم 2 ثم 3 في كل حصة. يمكنك أيضًا الضغط على خانة فارغة للمعلم في الجدول العام أو جدول المعلم لإسناد الانتظار يدويًا.</p>
      <label>عدد المنتظرين في كل حصة<select id="wPer">${opts(3,per)}</select></label>
+     <label>الحد الأقصى لانتظار المعلم في اليوم الواحد<select id="wDayMax"><option value="0" ${!st.waitDayMax?"selected":""}>بدون حد</option>${[1,2,3].map(n=>`<option value="${n}" ${st.waitDayMax==n?"selected":""}>${n==1?"انتظار واحد فقط في اليوم":n+" انتظار في اليوم كحد أقصى"}</option>`).join("")}</select></label>
      <div class="addrow s"><span class="note" style="align-self:center">عدد واحد لكل المعلمين</span><select id="wAllN">${opts(10,2,0)}</select><button id="wAll">تطبيق</button></div>
      <div class="wrow note"><span>المعلم</span><span>الانتظار أسبوعيًا</span><span>المُسند</span></div>
      <div class="slist">${st.teachers.map(t=>`<div class="wrow" data-id="${t.id}"><span>${esc(t.n)}</span><select data-wt aria-label="انتظار ${esc(t.n)}">${opts(10,st.waits[t.id]||0,0)}</select><span class="n">${waitCount(t.id)}/${st.waits[t.id]||0}</span></div>`).join("")||"<p class='note'>أضف المعلمين أولًا.</p>"}</div>
@@ -1363,6 +1364,7 @@ $("bWait").onclick=()=>{
      <div class="actions"><button data-close>تم</button></div>`;
   }
   box.addEventListener("change",e=>{
+    if(e.target.id=="wDayMax"){st.waitDayMax=+e.target.value;save();draw();toast(st.waitDayMax?`لن يُعطى المعلم أكثر من ${st.waitDayMax==1?"انتظار واحد":st.waitDayMax+" انتظار"} في اليوم عند التوزيع التلقائي. أعد التوزيع لتطبيقه`:"أُلغي الحد اليومي للانتظار");return}
     if(e.target.id=="wPer"){st.waitPer=+e.target.value;for(const[k,v]of Object.entries(st.wslots))if(v>st.waitPer)delete st.wslots[k];save();draw();render();return}
     const r=e.target.closest(".wrow[data-id]");if(r&&e.target.dataset.wt!=null){st.waits[r.dataset.id]=+e.target.value;delete (st.waitR||{})[r.dataset.id];save();draw()}
   });
@@ -2077,10 +2079,11 @@ function waitTable(){let day=st.wDay??"all";
     w.querySelector(".box").innerHTML=h};
   const pick=(w,k,r)=>{if(waitExcl(k,r)&&!slotRanks(k)[r]){toast(`منتظر ${r} مستثنى في هذه الحصة`);return}const cur=slotRanks(k)[r],busyT=new Set();for(const c of st.classes){const x=st.cells[c.id]?.[k];if(x){const t=cellTeacher(x,c.id);if(t)busyT.add(t)}}
     const [kd,kp]=k.split("-").map(Number),dc=st.days[kd]?.count||0,tb=(tid,q)=>!!(st.wslots[tid+"|"+kd+"-"+q]||st.classes.some(c=>{const x=st.cells[c.id]?.[kd+"-"+q];return x&&cellTeacher(x,c.id)==tid}));
+    const dayW=tid=>Object.keys(st.wslots).filter(key=>key.startsWith(tid+"|"+kd+"-")&&key!=tid+"|"+k).length,overD=tid=>st.waitDayMax&&dayW(tid)>=st.waitDayMax;
     const runOf=tid=>{let n=1;for(let q=kp-1;q>=0&&tb(tid,q);q--)n++;for(let q=kp+1;q<dc&&tb(tid,q);q++)n++;return n};
-    const free=st.teachers.filter(t=>!busyT.has(t.id)&&!excludedAt(t.id,k)&&(!waitExcl(k,r,t.id)||t.id==cur)&&(!waitRank(t.id,k)||t.id==cur)).map(t=>{const need=(st.waits[t.id]||0)-waitCount(t.id);return{t,need,run:runOf(t.id)}}).sort((a,b)=>((a.run>=5)-(b.run>=5))*1000+(b.need>0)-(a.need>0)+(a.run-b.run)*0.1||b.need-a.need);
+    const free=st.teachers.filter(t=>!busyT.has(t.id)&&!excludedAt(t.id,k)&&(!waitExcl(k,r,t.id)||t.id==cur)&&(!waitRank(t.id,k)||t.id==cur)).map(t=>{const need=(st.waits[t.id]||0)-waitCount(t.id);return{t,need,run:runOf(t.id),od:overD(t.id)}}).sort((a,b)=>((a.run>=5||a.od)-(b.run>=5||b.od))*1000+(b.need>0)-(a.need>0)+(a.run-b.run)*0.1||b.need-a.need);
     modal(`<h3>منتظر ${r} — ${slotName(k)}</h3><p class="note">المعلمون الذين ليس لديهم حصة في هذا الوقت، مرتبون حسب المتبقي من انتظارهم ثم الأقل حصصًا متتالية. «متتالية» = عدد الحصص المتتالية مع هذا الانتظار، و⚠️ = خمس فأكثر.</p>
-      <div class="slist">${free.map(({t,need,run})=>`<button class="${t.id==cur?"primary":""}" data-pt="${t.id}" style="text-align:right">${esc(t.n)} <small>(${waitCount(t.id)}/${st.waits[t.id]||0}${need>0?` — متبقٍ ${need}`:""} — متتالية ${run}${run>=5?" ⚠️":""})</small></button>`).join("")||"<p class='note'>لا يوجد معلم فارغ في هذه الحصة.</p>"}</div>
+      <div class="slist">${free.map(({t,need,run,od})=>`<button class="${t.id==cur?"primary":""}" data-pt="${t.id}" style="text-align:right">${esc(t.n)} <small>(${waitCount(t.id)}/${st.waits[t.id]||0}${need>0?` — متبقٍ ${need}`:""} — متتالية ${run}${run>=5?" ⚠️":""}${od?" — ⚠️ لديه انتظار في هذا اليوم":""})</small></button>`).join("")||"<p class='note'>لا يوجد معلم فارغ في هذه الحصة.</p>"}</div>
       <div class="actions">${cur?`<button class="del" data-pt="">✕ إلغاء الانتظار</button>`:""}<button data-close>رجوع</button></div>`,
       (e,mw)=>{const b=e.target.closest("[data-pt]");if(!b)return;mw.remove();const tid=b.dataset.pt;snap(tid?"إسناد انتظار":"إلغاء انتظار");
         if(cur)delete st.wslots[cur+"|"+k];if(tid){if(waitRank(tid,k))delete st.wslots[tid+"|"+k];st.wslots[tid+"|"+k]=r}
@@ -3147,7 +3150,7 @@ $("bSave").onclick=e=>{const ex=document.querySelector(".savemenu");if(ex){ex.re
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="s"){e.preventDefault();if(e.shiftKey)saveAsModal();else saveNow()}});
 $("asgSel").onchange=e=>{const a=st.asgSets.find(x=>x.id==e.target.value);const n=asgUse(e.target.value);if(a)toast(`اعتُمد «${a.name}»${n?` — نُقلت ${n} حصة متعارضة إلى غير المدرجة`:""}`)};
 /* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
-const APP_VER="2026-12-10g";
+const APP_VER="2026-12-11a";
 async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
   if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
