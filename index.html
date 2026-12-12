@@ -865,9 +865,14 @@ function setPage(portrait){printPortrait=!!portrait;const P=st.paper=="A3"?"A3":
   el.textContent=`@page{size:${P} ${portrait?"portrait":"landscape"};margin:${portrait?8:10}mm}`;document.documentElement.style.setProperty("--tpw",PAPER[P].port[0]+"px")}
 function fitPrint(){const P=PAPER[st.paper=="A3"?"A3":"A4"],[PW,PH]=P.land;if(!printPortrait)setPage(false);document.body.classList.add("pm");document.body.classList.toggle("nobgp",!!st.pNoBg);document.body.classList.toggle("nosj",!!st.pNoSubj);
   const sheets=document.body.classList.contains("pall")?[...document.querySelectorAll("#allT .sheet")]:[document.querySelector(".stage .sheet")];
-  document.querySelectorAll(".sheet.fitone").forEach(x=>{x.classList.remove("fitone");x.style.removeProperty("--pz");x.style.removeProperty("--rh");x.classList.remove("bigr");x.style.removeProperty("width")});
+  document.querySelectorAll(".sheet.fitone").forEach(x=>{x.classList.remove("fitone","fitv");x.style.removeProperty("--pz");x.style.removeProperty("--rh");x.classList.remove("bigr");x.style.removeProperty("width")});
   const H=PH*0.95,HG=PH*0.985;
-  for(const sh of sheets){if(!sh||!sh.querySelector("table.gen"))continue;sh.classList.add("fitone");let h=sh.scrollHeight;
+  for(const sh of sheets){if(!sh||!sh.querySelector("table"))continue;const gen=!!sh.querySelector("table.gen");
+    // جدول المعلم/الفصل المعروض: لا يُصغَّر إلا إن تجاوز الصفحة (مثل إضافة سطور المهام)، فيبقى في ورقة واحدة
+    if(!gen&&sh.closest(".stage")){sh.classList.add("fitone","fitv");let h=sh.scrollHeight;if(h<=H){sh.style.setProperty("width",PW+"px","important");continue}
+      let z=H/h;sh.style.setProperty("--pz",z.toFixed(4));for(let i=0;i<4;i++){const r=sh.getBoundingClientRect().height;if(r<=H*0.99)break;z=z*H*0.98/r;sh.style.setProperty("--pz",z.toFixed(4))}continue}
+    if(!gen)continue;
+    sh.classList.add("fitone");let h=sh.scrollHeight;
     // 1) تقليل ارتفاع صفوف المعلمين (حتى 15 بكسل) ليتسع الجدول مع التوقيعات في صفحة واحدة
     const rows=sh.querySelectorAll("table.gen tbody tr").length;
     if(rows&&h>H){const rh=Math.max(15,26-(h-H)/rows);sh.style.setProperty("--rh",rh.toFixed(1)+"px");h=sh.scrollHeight}
@@ -881,13 +886,15 @@ function fitPrint(){const P=PAPER[st.paper=="A3"?"A3":"A4"],[PW,PH]=P.land;if(!p
     for(let i=0;i<4;i++){const rh2=sh.getBoundingClientRect().height;if(rh2<=L*0.99)break;z=z*L*0.98/rh2;sh.style.setProperty("--pz",z.toFixed(4))}
     if(z>=1)sh.style.setProperty("width",PW+"px","important")}
   // جداول المعلمين في الورقة العمودية: تصغير كل جدول ليتسع في حصته من الورقة
-  if(document.body.classList.contains("pall"))document.querySelectorAll("#allT .tpage").forEach(pg=>{const n=+(pg.className.match(/tp(\d)/)||[0,1])[1],avail=(P.port[1]*0.97-(n-1)*10)/n;
+  if(document.body.classList.contains("pall"))document.querySelectorAll("#allT .tpage").forEach(pg=>{const n=+(pg.className.match(/tp(\d)/)||[0,1])[1],avail=(P.port[1]*0.955-(n-1)*10)/n;
     pg.querySelectorAll(".tblock").forEach(b=>{b.style.removeProperty("zoom");b.classList.remove("grow","big");b.style.removeProperty("--drh");let h=b.scrollHeight;
       // الجداول اليومية: تُوسَّع الصفوف لتملأ حصة الجدول من الورقة بدل ترك هامش سفلي كبير
       const tb=pg.classList.contains("dp")&&b.querySelector("table.dtab");
       if(tb&&h<avail){const rows=tb.querySelectorAll("tbody tr"),n0=rows.length;if(n0){const cur=rows[0].getBoundingClientRect().height;let rh=Math.min(160,cur+(avail-h)/n0);
         b.classList.add("grow");b.classList.toggle("big",rh>=40);for(let i=0;i<5;i++){b.style.setProperty("--drh",rh.toFixed(1)+"px");h=b.scrollHeight;if(h<=avail)break;rh-=(h-avail)/n0+.5}}}
-      if(h>avail)b.style.zoom=(avail/h).toFixed(4)})});
+      if(h>avail){let z=avail/h;b.style.zoom=z.toFixed(4);
+        // تحقق من الارتفاع الفعلي بعد التصغير حتى لا ينقسم الجدول على ورقتين
+        for(let i=0;i<4;i++){const r=b.getBoundingClientRect().height;if(r<=avail*0.99)break;z=z*avail*0.98/r;b.style.zoom=z.toFixed(4)}}})});
   document.body.classList.remove("pm")}
 window.addEventListener("beforeprint",fitPrint);
 /* ملاءمة الجدول لعرض الشاشة على الجوال (لا يؤثر على الطباعة) */
@@ -3200,7 +3207,7 @@ $("bDuty").onclick=()=>{const w=modal("",(e,w)=>{const t=e.target;
      <div class="actions"><button class="primary" id="duPrint">🖨 طباعة جداول المعلمين بالمهام</button><button class="del" id="duClr">مسح الكل</button><button data-close>تم</button></div>`}
   draw()};
 /* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
-const APP_VER="2026-12-12a";
+const APP_VER="2026-12-12b";
 async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
   if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
