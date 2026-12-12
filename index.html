@@ -525,11 +525,13 @@ body.psig .tfoot .sigimg.in+.sigdots{display:none}
 .dunav{display:flex;gap:6px;align-items:center}.dunav select{font-weight:800;flex:1}.dunav button{padding:6px 10px}
 .dusec{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:8px}.dusec .sub{margin:0}.dusec .sub small{font-weight:500;color:var(--muted)}
 .duloc{max-width:280px}.dudays{display:flex;flex-wrap:wrap;gap:6px}.dudays>button{padding:7px 12px;font-size:14px}
-.dudays button.on{background:#1f6f5c;color:#fff;border-color:#1f6f5c}.dudays button.on.e{background:#a86a12;border-color:#a86a12}.dudays button.on.q{background:#2f5f9e;border-color:#2f5f9e}
+.dudays button.on{background:#1f6f5c;color:#fff;border-color:#1f6f5c}.dudays button.on.e{background:#a86a12;border-color:#a86a12}.dudays button.on.q{background:#2f5f9e;border-color:#2f5f9e}.dudays button.on.f{background:#6b3fa0;border-color:#6b3fa0}.dudays button.on.r{background:#b0476b;border-color:#b0476b}
+.taskpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.taskpick button{display:flex;flex-direction:column;gap:6px;align-items:center;padding:18px 10px;border-radius:12px;border:2px solid var(--accent);background:var(--panel)}.taskpick span{font-size:26px}.taskpick b{font-size:18px;color:var(--accent)}.taskpick small{color:var(--muted);font-weight:500}
 .duday{display:flex;flex-direction:column;gap:4px;align-items:stretch}.duday button{padding:7px 12px;font-size:14px}.duday.on button{background:#1f6f5c;color:#fff;border-color:#1f6f5c}.duday select{width:130px;padding:4px 6px;font-size:13px}
 .dutab tr.cur>*{background:#fff6dc!important}.dulink{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;text-align:right}
 .dlines.dscreen{border:1px solid #cfd7df;border-radius:8px;padding:6px 10px;background:#fbfcfd}
-.dlines>span{white-space:nowrap}.dlines>span+span::before{content:'  |  ';white-space:pre;color:#9aa8b5;font-weight:700}
+.dlines>span{white-space:nowrap}.dlines>span+span::before{content:"|";margin:0 7px;color:#9aa8b5;font-weight:700}
+.tp2 .dlines{font-size:11px}
 .dutab{max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .dutab table{border-collapse:collapse;width:100%;font-size:13px;table-layout:auto}
 .dutab th,.dutab td{border:1px solid #7d8a97;padding:4px;height:auto;cursor:default}
@@ -582,7 +584,7 @@ table.tt td.duty.on{background:#fff3d6!important}table.tt td.duty.on .s{color:#7
     <button class="ico" id="bTch"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/><rect x="3" y="3" width="18" height="18" rx="2" opacity=".35"/></svg>جداول المعلمين</button>
     <button class="ico" id="bWTab"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/><circle cx="15.5" cy="14.5" r="3"/><path d="M15.5 13v1.6l1 .8"/></svg>جدول الانتظار</button>
     <button class="ico" id="bSign"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M5 16c3-1 4-7 6-7s1 5 3 5 2-3 4-3"/><path d="M15 4l5 5-7 7H8v-5z" opacity=".45"/></svg>توقيع الجداول</button>
-    <button class="ico" id="bDuty"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/><path d="M4 4l2 1.5M20 4l-2 1.5"/><path d="M9 15l3 2 3-2"/></svg>المناوبات</button>
+    <button class="ico" id="bDuty"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/><path d="M4 4l2 1.5M20 4l-2 1.5"/><path d="M9 15l3 2 3-2"/></svg>المهام</button>
     <button class="ico" id="bAuto"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>توزيع تلقائي</button>
     <button class="ico" id="bClear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>تفريغ</span></button>
     <button class="ico" id="bSwap"><svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/></svg>تبديل</button>
@@ -782,12 +784,13 @@ function teacherLoad(tid){return Object.values(teacherSlots(tid)).reduce((a,v)=>
 function dutyOf(tid){const D=st.duties?.[tid]||{},days=activeDays().map(d=>d.i);
   const b=(D.b||[]).filter(x=>days.includes(x.d)).sort((x,y)=>x.d-y.d),e=(D.e||[]).filter(d=>days.includes(d)).sort((x,y)=>x-y),q=(D.q||[]).map(cls).filter(Boolean);
   const locs=[...new Set(b.map(x=>x.loc||""))];
-  return{b:locs.map(l=>b.filter(x=>(x.loc||"")==l).map(x=>ALL_DAYS[x.d]).join("، ")+(l?` (${l})`:"")).join("، "),e:e.map(d=>ALL_DAYS[d]).join("، "),q:q.map(c=>shortCls(c)).join("، "),any:b.length||e.length||q.length}}
+  const f=(D.f||[]).slice(),r=(D.r||[]).map(cls).filter(Boolean);
+  return{b:locs.map(l=>b.filter(x=>(x.loc||"")==l).map(x=>ALL_DAYS[x.d]).join("، ")+(l?` (${l})`:"")).join("، "),e:e.map(d=>ALL_DAYS[d]).join("، "),q:q.map(c=>shortCls(c)).join("، "),f:f.join("، "),r:r.map(c=>shortCls(c)).join("، "),any:b.length||e.length||q.length||f.length||r.length}}
 // سطر المهام أسفل جدول المعلم: full=للطباعة بالمهام (يُظهر النقاط للفارغ وريادة الفصل)، وإلا للشاشة (المسند فقط)
 function dutyLines(tid,full=true){const D=!(tid&&(st.noDuty||[]).includes(tid)),L=!(tid&&(st.noLead||[]).includes(tid)),o=dutyOf(tid),dots="....................";
-  const parts=[];if(D||!full){for(const[k,l]of[["b","مناوبة الفسحة"],["e","مناوبة نهاية الدوام"],["q","مناوبة الطابور"]])if(o[k]||(full&&D))parts.push(`<span><b>${l}:</b> ${o[k]?esc(o[k]):dots}</span>`)}
-  if(full&&L)parts.push(`<span><b>ريادة فصل:</b> ${dots}</span>`);
-  return parts.length?`<div class="dlines ${full?"":"dscreen"}">${parts.join("")}</div>`:""}
+  const parts=[];if(D||!full){for(const[k,l,dt]of[["b","مناوبة الفسحة",1],["e","مناوبة نهاية الدوام",1],["q","الإشراف على الطابور",0],["f","مراقب دور",0]])if(o[k]||(full&&D&&dt))parts.push(`<span><b>${l}:</b> ${o[k]?esc(o[k]):dots}</span>`)}
+  if((full&&L)||(!full&&o.r))parts.push(`<span><b>ريادة فصل:</b> ${o.r?esc(o.r):dots}</span>`);
+  return parts.length?`<div class="dlines ${full?"":"dscreen"}">${parts.join(" ")}</div>`:""}
 const dxSum=(key,lb,ln)=>`المعلمون المشمولون ${lb} (${st.teachers.length-(st[key]||[]).filter(id=>teacher(id)).length} من ${st.teachers.length}) — أزل التأشير عمّن لا يُطبع له ${ln}`;
 function dutyCell(tid,d,kind,short){const on=st.duty?.[tid]?.[d]?.[kind];return on?`<td class="duty on"><div class="s">${short?"مناوب":"مناوبة"}</div></td>`:`<td class="duty"></td>`}
 function teacherTable(tid,inter,short,duties){const cn=c=>short?shortCls(c):c.n;
@@ -3255,18 +3258,25 @@ $("bSave").onclick=e=>{const ex=document.querySelector(".savemenu");if(ex){ex.re
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="s"){e.preventDefault();if(e.shiftKey)saveAsModal();else saveNow()}});
 $("asgSel").onchange=e=>{const a=st.asgSets.find(x=>x.id==e.target.value);const n=asgUse(e.target.value);if(a)toast(`اعتُمد «${a.name}»${n?` — نُقلت ${n} حصة متعارضة إلى غير المدرجة`:""}`)};
 /* ===== المناوبات: مناوبة الفسحة ومناوبة نهاية الدوام لكل معلم في كل يوم ===== */
-$("bDuty").onclick=()=>{let ti=0;st.duties=st.duties||{};
+// أيقونة المهام: تفتح اختيار «المناوبات» أو «الإشراف»
+$("bDuty").onclick=()=>{const w=modal(`<h3>المهام</h3><div class="taskpick"><button data-tk="duty"><span>☕🏁</span><b>المناوبات</b><small>مناوبة الفسحة ونهاية الدوام</small></button><button data-tk="sup"><span>🚩🏫</span><b>الإشراف</b><small>الطابور ومراقب دور</small></button><button data-tk="lead"><span>👨‍🏫</span><b>رواد الفصول</b></button></div><div class="actions"><button data-close>إغلاق</button></div>`,(e,w)=>{const k=e.target.closest("[data-tk]")?.dataset.tk;if(k){w.remove();taskModal(k)}})};
+function taskModal(KIND){let ti=0;st.duties=st.duties||{};const DUTY=KIND=="duty",LEAD=KIND=="lead";
+  const FLOORS=()=>[...new Set([...["الدور الأرضي","الدور الأول"],...(st.floors||[]),...Object.values(st.duties).flatMap(D=>D.f||[])])];
   const LOCS=()=>[...new Set([...["المقصف","ملعب الطائرة","ملعب السلة","ملعب القدم"],...(st.dutyLocs||[]),...Object.values(st.duties).flatMap(D=>(D.b||[]).map(x=>x.loc).filter(Boolean))])];
   const locSel=(attr,val,locs)=>`<select ${attr}><option value="" ${val?"":"selected"} disabled>اختر الموقع</option>${locs.map(l=>`<option ${l==val?"selected":""}>${esc(l)}</option>`).join("")}<option value="__new">➕ موقع آخر…</option></select>`;
-  const Dt=tid=>st.duties[tid]=st.duties[tid]||{b:[],e:[],q:[]};
-  const clean=tid=>{const D=st.duties[tid];if(D&&!D.bl&&!(D.b||[]).length&&!(D.e||[]).length&&!(D.q||[]).length)delete st.duties[tid]};
+  const Dt=tid=>{const D=st.duties[tid]=st.duties[tid]||{};D.b=D.b||[];D.e=D.e||[];D.q=D.q||[];D.f=D.f||[];D.r=D.r||[];return D};
+  const clean=tid=>{const D=st.duties[tid];if(D&&!D.bl&&!(D.b||[]).length&&!(D.e||[]).length&&!(D.q||[]).length&&!(D.f||[]).length&&!(D.r||[]).length)delete st.duties[tid]};
   const w=modal("",(e,w)=>{const t=e.target,T=st.teachers[ti];if(!T)return;
     if(t.dataset.tn!=null){ti=Math.max(0,Math.min(st.teachers.length-1,ti+(+t.dataset.tn)));draw();return}
     if(t.dataset.pick!=null){ti=+t.dataset.pick;draw();box.querySelector(".duedit")?.scrollIntoView({block:"start"});return}
     if(t.dataset.bd!=null){const d=+t.dataset.bd,D=Dt(T.id),i=D.b.findIndex(x=>x.d==d),loc=$("duLoc").value;if(i<0&&(!loc||loc=="__new")){toast("اختر موقع المعلم أولًا");$("duLoc").focus();return}if(i>=0)D.b.splice(i,1);else{D.bl=loc;D.b.push({d,loc})}clean(T.id);save();draw();return}
     if(t.dataset.ed!=null){const d=+t.dataset.ed,D=Dt(T.id),i=D.e.indexOf(d);if(i>=0)D.e.splice(i,1);else D.e.push(d);clean(T.id);save();draw();return}
     if(t.dataset.qc!=null){const c=t.dataset.qc,D=Dt(T.id),i=D.q.indexOf(c);if(i>=0)D.q.splice(i,1);else D.q.push(c);clean(T.id);save();draw();return}
-    if(t.id=="duClr"){arm(t,"تأكيد مسح كل المناوبات؟",()=>{st.duties={};save();draw();render();toast("مُسحت كل المناوبات")});return}
+    if(t.dataset.rc!=null){const c=t.dataset.rc,D=Dt(T.id),i=D.r.indexOf(c);if(i>=0)D.r.splice(i,1);else D.r.push(c);clean(T.id);save();draw();return}
+    if(t.dataset.fl!=null){const f=t.dataset.fl,D=Dt(T.id),i=D.f.indexOf(f);if(i>=0)D.f.splice(i,1);else D.f.push(f);clean(T.id);save();draw();return}
+    if(t.id=="flNew"){const v=cleanName(prompt("اسم الدور أو الموقع:")||"");if(v){st.floors=[...new Set([...(st.floors||[]),v])];save();draw()}return}
+    if(t.id=="tkBack"){w.remove();$("bDuty").click();return}
+    if(t.id=="duClr"){arm(t,"تأكيد المسح؟",()=>{for(const id of Object.keys(st.duties)){const D=st.duties[id];if(DUTY){delete D.b;delete D.e;delete D.bl}else if(LEAD){delete D.r}else{delete D.q;delete D.f}clean(id)}save();draw();render();toast(DUTY?"مُسحت كل المناوبات":LEAD?"مُسح كل رواد الفصول":"مُسح كل الإشراف")});return}
     if(t.id=="duPrint"){w.remove();st.pDuty=true;save();printChooser("t");return}});
   const box=w.querySelector(".box");box.style.width="min(880px,100%)";
   const newLoc=sel=>{const v=cleanName(prompt("اسم الموقع الجديد:")||"");if(!v){draw();return null}st.dutyLocs=[...new Set([...(st.dutyLocs||[]),v])];save();return v};
@@ -3274,24 +3284,27 @@ $("bDuty").onclick=()=>{let ti=0;st.duties=st.duties||{};
     if(t.id=="duLoc"){let v=t.value;if(v=="__new"){v=newLoc();if(!v)return}const D=Dt(T.id);D.bl=v;(D.b||[]).forEach(x=>x.loc=v);clean(T.id);save();draw();return}});
   w.addEventListener("click",()=>setTimeout(render,0));
   function draw(){const days=activeDays(),T=st.teachers[ti];if(!T){box.innerHTML=`<h3>المناوبات</h3><p class="note">أضف المعلمين أولًا.</p><div class="actions"><button data-close>إغلاق</button></div>`;return}
-    const D=st.duties[T.id]||{b:[],e:[],q:[]},bOf=d=>(D.b||[]).find(x=>x.d==d),locs=LOCS();
+    const D=st.duties[T.id]||{},bOf=d=>(D.b||[]).find(x=>x.d==d),locs=LOCS(),fls=FLOORS();
     const qTaken=c=>st.teachers.filter(x=>x.id!=T.id&&(st.duties[x.id]?.q||[]).includes(c)).map(x=>x.n);
-    box.innerHTML=`<h3>المناوبات</h3>
-     <p class="note">اختر المعلم ثم حدّد مناوباته. تظهر تحت جدول المعلم على الشاشة، وفي الطباعة باختيار «طباعة جدول المعلم بالمهام».</p>
+    const TTL=DUTY?"المناوبات":LEAD?"رواد الفصول":"الإشراف";const rTaken=c=>st.teachers.filter(x=>x.id!=T.id&&(st.duties[x.id]?.r||[]).includes(c)).map(x=>x.n);
+    box.innerHTML=`<h3>${TTL}</h3>
+     <p class="note">اختر المعلم ثم حدّد ${DUTY?"مناوباته":LEAD?"الفصول التي يكون رائدًا لها":"إشرافه"}. تظهر تحت جدول المعلم على الشاشة، وفي الطباعة باختيار «طباعة جدول المعلم بالمهام».</p>
      <div class="duedit">
       <div class="dunav"><button data-tn="-1" ${ti?"":"disabled"} aria-label="السابق">▶</button><select id="duT">${st.teachers.map((x,i)=>`<option value="${i}" ${i==ti?"selected":""}>${esc(x.n)}</option>`).join("")}</select><button data-tn="1" ${ti<st.teachers.length-1?"":"disabled"} aria-label="التالي">◀</button></div>
-      <div class="dusec"><p class="sub">☕ مناوبة الفسحة <small>— اختر موقع المعلم ثم اضغط أيام مناوبته</small></p>
+      ${LEAD?`<div class="dusec"><p class="sub">👨‍🏫 ريادة الفصل <small>— يمكن اختيار أكثر من فصل</small></p><div class="dudays">${st.classes.map(c=>{const tk=rTaken(c.id);return `<button data-rc="${c.id}" class="${(D.r||[]).includes(c.id)?"on r":""}" title="${tk.length?"رائده: "+esc(tk.join("، ")):""}">${esc(shortCls(c))}${tk.length?" •":""}</button>`}).join("")}</div><p class="note">الفصل الذي بجانبه • له رائد آخر.</p></div>`:DUTY?`<div class="dusec"><p class="sub">☕ مناوبة الفسحة <small>— اختر موقع المعلم ثم اضغط أيام مناوبته</small></p>
        <label class="duloc">موقع مناوبة المعلم${locSel('id="duLoc"',D.bl||(D.b||[])[0]?.loc||"",locs)}</label>
        <div class="dudays">${days.map(d=>{const x=bOf(d.i);return `<div class="duday ${x?"on":""}"><button data-bd="${d.i}">${ALL_DAYS[d.i]}</button></div>`}).join("")}</div></div>
       <div class="dusec"><p class="sub">🏁 مناوبة نهاية الدوام</p><div class="dudays">${days.map(d=>`<button data-ed="${d.i}" class="${(D.e||[]).includes(d.i)?"on e":""}">${ALL_DAYS[d.i]}</button>`).join("")}</div></div>
-      <div class="dusec"><p class="sub">🚩 مناوبة الطابور <small>— يمكن اختيار أكثر من فصل</small></p><div class="dudays">${st.classes.map(c=>{const tk=qTaken(c.id);return `<button data-qc="${c.id}" class="${(D.q||[]).includes(c.id)?"on q":""}" title="${tk.length?"مسند أيضًا لـ: "+esc(tk.join("، ")):""}">${esc(shortCls(c))}${tk.length?" •":""}</button>`}).join("")}</div></div>
+`:`<div class="dusec"><p class="sub">🚩 الإشراف على الطابور <small>— يمكن اختيار أكثر من فصل</small></p><div class="dudays">${st.classes.map(c=>{const tk=qTaken(c.id);return `<button data-qc="${c.id}" class="${(D.q||[]).includes(c.id)?"on q":""}" title="${tk.length?"مسند أيضًا لـ: "+esc(tk.join("، ")):""}">${esc(shortCls(c))}${tk.length?" •":""}</button>`}).join("")}</div></div>
+      <div class="dusec"><p class="sub">🏫 مراقب دور <small>— يمكن اختيار أكثر من دور</small></p><div class="dudays">${fls.map(f=>`<button data-fl="${esc(f)}" class="${(D.f||[]).includes(f)?"on f":""}">${esc(f)}</button>`).join("")}<button id="flNew">➕ دور آخر</button></div></div>`}
       ${dutyLines(T.id,false)||`<p class="note">لا توجد مناوبات لهذا المعلم.</p>`}
      </div>
-     <p class="sub">ملخص المناوبات</p>
-     <div class="dutab"><table><thead><tr><th class="dn">المعلم</th><th>الفسحة</th><th>نهاية الدوام</th><th>الطابور</th></tr></thead><tbody>
-      ${st.teachers.map((x,i)=>{const o=dutyOf(x.id);return `<tr class="${i==ti?"cur":""}"><th class="dn"><button class="dulink" data-pick="${i}">${esc(x.n)}</button></th><td>${esc(o.b)||"—"}</td><td>${esc(o.e)||"—"}</td><td>${esc(o.q)||"—"}</td></tr>`}).join("")}
-     </tbody><tfoot><tr><th class="dn">عدد المناوبين</th><td colspan="3">${days.map(d=>`${ALL_DAYS[d.i]}: فسحة ${st.teachers.filter(x=>(st.duties[x.id]?.b||[]).some(y=>y.d==d.i)).length}، نهاية ${st.teachers.filter(x=>(st.duties[x.id]?.e||[]).includes(d.i)).length}`).join(" — ")}</td></tr></tfoot></table></div>
-     <div class="actions"><button class="primary" id="duPrint">🖨 طباعة جداول المعلمين بالمهام</button><button class="del" id="duClr">مسح الكل</button><button data-close>تم</button></div>`;
+     <p class="sub">ملخص ${TTL}</p>
+     ${LEAD?(()=>{const no=st.classes.filter(c=>!st.teachers.some(x=>(st.duties[x.id]?.r||[]).includes(c.id)));return no.length?`<p class="note warn">فصول بدون رائد: ${no.map(c=>esc(shortCls(c))).join("، ")}</p>`:`<p class="note">✔ لكل فصل رائد.</p>`})():""}
+     <div class="dutab"><table><thead><tr><th class="dn">المعلم</th>${DUTY?`<th>الفسحة</th><th>نهاية الدوام</th>`:LEAD?`<th>ريادة الفصل</th>`:`<th>الطابور</th><th>مراقب دور</th>`}</tr></thead><tbody>
+      ${st.teachers.map((x,i)=>{const o=dutyOf(x.id);return `<tr class="${i==ti?"cur":""}"><th class="dn"><button class="dulink" data-pick="${i}">${esc(x.n)}</button></th>${DUTY?`<td>${esc(o.b)||"—"}</td><td>${esc(o.e)||"—"}</td>`:LEAD?`<td>${esc(o.r)||"—"}</td>`:`<td>${esc(o.q)||"—"}</td><td>${esc(o.f)||"—"}</td>`}</tr>`}).join("")}
+     </tbody>${DUTY?`<tfoot><tr><th class="dn">عدد المناوبين</th><td colspan="2">${days.map(d=>`${ALL_DAYS[d.i]}: فسحة ${st.teachers.filter(x=>(st.duties[x.id]?.b||[]).some(y=>y.d==d.i)).length}، نهاية ${st.teachers.filter(x=>(st.duties[x.id]?.e||[]).includes(d.i)).length}`).join(" — ")}</td></tr></tfoot>`:""}</table></div>
+     <div class="actions"><button class="primary" id="duPrint">🖨 طباعة جداول المعلمين بالمهام</button><button id="tkBack">رجوع للمهام</button><button class="del" id="duClr">مسح الكل</button><button data-close>تم</button></div>`;
     $("duT").onchange=e=>{ti=+e.target.value;draw()}}
   ti=Math.max(0,st.teachers.findIndex(t=>t.id==st.curT));draw()};
 /* ===== التوقيع الإلكتروني لجداول المعلمين: الوكيل ثم المدير ثم المعلم، ولكل منهم ملاحظة ===== */
@@ -3454,7 +3467,7 @@ $("bAdmin").onclick=()=>{const w=modal(`<h3>بيانات الهيئة الإدا
     for(const[k,m,,ni]of ADMIN_ROLES){st[k]=cleanName($("ad_"+k).value);st[m]=cleanPhone($("ad_"+m).value);st[ni]=cleanNid($("ad_"+ni).value)}
     save();render();w.remove();toast("حُفظت بيانات الهيئة الإدارية ✔")})};
 /* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
-const APP_VER="2026-12-12i";
+const APP_VER="2026-12-12k";
 async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
   if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
