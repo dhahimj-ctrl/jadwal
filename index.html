@@ -465,6 +465,19 @@ table.asum small{font-weight:500;color:#5d6b7a}table.asum small.qx.over{color:#b
 table.asum tr.tfirst>*{border-top:2.5px solid #1f6f5c}
 table.asum tfoot td{background:#e8efec;font-weight:800}
 .sheet.asumsh{width:var(--tpw,733px)}
+table.dsum{background:#fff;color:#1d2733;font-size:14px;table-layout:fixed;width:100%}
+table.dsum th,table.dsum td{height:auto!important;padding:4px 8px;cursor:default;line-height:1.35}
+table.dsum tbody.dg{break-inside:avoid;page-break-inside:avoid}
+table.dsum{border-collapse:separate!important;border-spacing:0;border-top:1px solid #3a4a58;border-left:1px solid #3a4a58}table.dsum th,table.dsum td{border:0!important;border-right:1px solid #3a4a58!important;border-bottom:1px solid #3a4a58!important}
+table.dsum thead th{font-size:14px;background:#1f6f5c;color:#fff}
+table.dsum col.c0{width:10%}table.dsum col.c1{width:21%}table.dsum col.c2{width:14%}table.dsum col.c4{width:19%}table.dsum col.c3{width:17%}
+table.dsum th.dday{background:#e8efec;font-size:15px;font-weight:800;text-align:center}table.dsum tbody.dg tr:first-child>*{border-top:2px solid #1f6f5c!important}table.dsum thead th.hb{background:#b07a12}table.dsum thead th.he{background:#2f5f9e}
+table.dsum td.dt{text-align:right;font-weight:700}table.dsum td.dt.b{background:#fffaf0}table.dsum td.dt.e{background:#f3f7fd}table.dsum td.dk{font-weight:700;line-height:1.5}
+table.dsum td.dk small{font-size:13px;font-weight:600;color:#3c5a6e}
+table.dsum thead tr+tr th{font-size:13px}.duerow{display:flex;align-items:center;gap:10px;margin:4px 0}.duerow>b{min-width:62px;font-size:13px;color:#2f5f9e}.duerow .dudays{flex:1}
+table.dsum td.dk.b{background:#fff4dc;font-size:13px}table.dsum td.dk.e{background:#e6eef9}
+table.dsum td,table.dsum th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet.dsumsh{width:var(--tpw,733px)}
 @media print{.sheet.asumsh table.asum{font-size:11px}.sheet.asumsh table.asum th,.sheet.asumsh table.asum td{padding:3px 4px}.sheet.asumsh table.asum thead{display:table-header-group}.sheet.asumsh table.asum tr{break-inside:avoid}.sheet.asumsh .foot{margin-top:16px;break-inside:avoid}}
 body.pm.nosj table.gen td .sj{display:none}body.pm.nosj table.gen td .c{font-size:12px}
 @media print{body.nosj table.gen td .sj{display:none}body.nosj table.gen td .c{font-size:12px}}
@@ -783,10 +796,10 @@ function teacherLoad(tid){return Object.values(teacherSlots(tid)).reduce((a,v)=>
 // سطرا المهام أسفل جدول المعلم (يُكتبان يدويًا)
 // المناوبات المسندة للمعلم: الفسحة (يوم + موقع)، نهاية الدوام (أيام)، الطابور (فصول)
 function dutyOf(tid){const D=st.duties?.[tid]||{},days=activeDays().map(d=>d.i);
-  const b=(D.b||[]).filter(x=>days.includes(x.d)).sort((x,y)=>x.d-y.d),e=(D.e||[]).filter(d=>days.includes(d)).sort((x,y)=>x-y),q=(D.q||[]).map(cls).filter(Boolean);
+  const b=(D.b||[]).filter(x=>days.includes(x.d)).sort((x,y)=>x.d-y.d),e=(D.e||[]).filter(d=>days.includes(d)).sort((x,y)=>x-y),e2=(D.e2||[]).filter(d=>days.includes(d)).sort((x,y)=>x-y),q=(D.q||[]).map(cls).filter(Boolean);
   const locs=[...new Set(b.map(x=>x.loc||""))];
   const f=(D.f||[]).slice(),r=(D.r||[]).map(cls).filter(Boolean);
-  return{b:locs.map(l=>b.filter(x=>(x.loc||"")==l).map(x=>ALL_DAYS[x.d]).join("، ")+(l?` (${l})`:"")).join("، "),e:e.map(d=>ALL_DAYS[d]).join("، "),q:q.map(c=>shortCls(c)).join("، "),f:f.join("، "),r:r.map(c=>shortCls(c)).join("، "),any:b.length||e.length||q.length||f.length||r.length}}
+  return{b:locs.map(l=>b.filter(x=>(x.loc||"")==l).map(x=>ALL_DAYS[x.d]).join("، ")+(l?` (${l})`:"")).join("، "),e:e2.length?[e.length&&`مناوبة١: ${e.map(d=>ALL_DAYS[d]).join("، ")}`,`مناوبة٢: ${e2.map(d=>ALL_DAYS[d]).join("، ")}`].filter(Boolean).join(" — "):e.map(d=>ALL_DAYS[d]).join("، "),q:q.map(c=>shortCls(c)).join("، "),f:f.join("، "),r:r.map(c=>shortCls(c)).join("، "),any:b.length||e.length||e2.length||q.length||f.length||r.length}}
 // سطر المهام أسفل جدول المعلم: full=للطباعة بالمهام (يُظهر النقاط للفارغ وريادة الفصل)، وإلا للشاشة (المسند فقط)
 function dutyLines(tid,full=true){const D=!(tid&&(st.noDuty||[]).includes(tid)),L=!(tid&&(st.noLead||[]).includes(tid)),o=dutyOf(tid),dots="....................";
   const parts=[];if(D||!full){for(const[k,l,dt]of[["b","مناوبة الفسحة",1],["e","مناوبة نهاية الدوام",1],["q","الإشراف على الطابور",0],["f","مراقب دور",0]])if(o[k]||(full&&D&&dt))parts.push(`<span><b>${l}:</b> ${o[k]?esc(o[k]):dots}</span>`)}
@@ -886,6 +899,32 @@ function asgSummary(){const w=modal("",(e,w)=>{if(e.target.id=="asP"){w.remove()
   box.innerHTML=`<h3>ملخص الإسنادات</h3><p class="note">لكل معلم: المواد والفصول المسندة إليه، وعدد الحصص، والنصاب، والانتظار. اللون الأحمر زيادة عن النصاب، والبرتقالي نقص.</p>
     <div class="pvwrap"><table class="asum">${asgTable()}</table></div>
     <div class="actions"><button class="primary" id="asP">🖨 طباعة الملخص</button><button data-close>إغلاق</button></div>`}
+/* ===== جدول المناوبات: لكل يوم، مناوبو الفسحة مرتبون بالموقع ثم مناوبو نهاية الدوام ===== */
+const LOC_ORDER=["المقصف","ملعب الطائرة","ملعب القدم","ملعب السلة"];
+const locRank=l=>{const i=LOC_ORDER.indexOf(l);return i<0?LOC_ORDER.length+(l?0:1):i};
+function dutyDays(){return activeDays().map(d=>{
+  const b=[],e=[],e2=[];st.teachers.forEach((t,ti)=>{const D=st.duties?.[t.id];if(!D)return;
+    (D.b||[]).filter(x=>x.d==d.i).forEach(x=>b.push({t,ti,loc:x.loc||""}));if((D.e||[]).includes(d.i))e.push({t,ti});if((D.e2||[]).includes(d.i))e2.push({t,ti})});
+  b.sort((x,y)=>locRank(x.loc)-locRank(y.loc)||x.loc.localeCompare(y.loc,"ar")||x.ti-y.ti);
+  return{d,b,e,e2}}).filter(x=>x.b.length||x.e.length||x.e2.length)}
+function dutyTable(){const DD=dutyDays();
+  let h=`<colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c4"><col class="c4"><col class="c3"></colgroup><thead><tr><th rowspan="2">اليوم</th><th colspan="2" class="hb">مناوبة الفسحة</th><th colspan="2" class="he">مناوبة نهاية الدوام</th><th rowspan="2">ملاحظات</th></tr><tr><th class="hb">المعلم</th><th class="hb">الموقع</th><th class="he">مناوبة١</th><th class="he">مناوبة٢</th></tr></thead>`;
+  if(!DD.length)return h+`<tbody><tr><td colspan="6">لا توجد مناوبات مسندة بعد. حدّدها من «المهام ← المناوبات».</td></tr></tbody>`;
+  const rest=(L,r,n,two)=>{const k=n-r,rs=k>1?` rowspan="${k}"`:"";return two?`<td${rs}></td><td${rs}></td>`:`<td${rs}></td>`};
+  for(const{d,b,e,e2}of DD){const n=Math.max(b.length,e.length,e2.length);h+=`<tbody class="dg">`;
+    for(let r=0;r<n;r++){const x=b[r];h+=`<tr>`;
+      if(!r)h+=`<th class="dday" rowspan="${n}">${ALL_DAYS[d.i]}</th>`;
+      if(x){h+=`<td class="dt b">${esc(x.t.n)}</td>`;if(!r||b[r-1].loc!=x.loc){let k=1;while(b[r+k]&&b[r+k].loc==x.loc)k++;h+=`<td class="dk b"${k>1?` rowspan="${k}"`:""}>${esc(x.loc)||"—"}</td>`}}
+      else if(r==b.length)h+=rest(b,r,n,1);
+      for(const E of[e,e2]){if(E[r])h+=`<td class="dt e">${esc(E[r].t.n)}</td>`;else if(r==E.length)h+=rest(E,r,n,0)}
+      h+=`<td></td></tr>`}
+    h+="</tbody>"}
+  return h}
+function dutySheet(){return `<div class="sheet pa dsumsh">${st.approved?"":`<div class="draftmark">مسودة — غير معتمد</div>`}<h2>${esc(st.school||"")}</h2><h3><b>جدول المناوبات</b></h3><table class="dsum">${dutyTable()}</table>${sigFoot()}</div>`}
+function dutySummary(){const w=modal("",(e,w)=>{if(e.target.id=="dsP"){w.remove();printHTML(dutySheet(),true)}});const box=w.querySelector(".box");box.style.width="min(820px,100%)";
+  box.innerHTML=`<h3>جدول المناوبات</h3><p class="note">لكل يوم صف مدموج، وبجانبه عمود مناوبي الفسحة مرتبين حسب الموقع (المقصف، ملعب الطائرة، ملعب القدم، ملعب السلة)، وعمودي مناوبة نهاية الدوام (مناوبة١ ومناوبة٢)، وعمود الملاحظات فارغ للكتابة.</p>
+    <div class="pvwrap"><table class="dsum">${dutyTable()}</table></div>
+    <div class="actions"><button class="primary" id="dsP">🖨 طباعة جدول المناوبات</button><button data-close>إغلاق</button></div>`}
 // نافذة الطباعة: الجدول المعروض، جداول المعلمين/الفصول، جدول الانتظار، والجدول اليومي للفصول أو المعلمين
 function printChooser(kind){
   let framed=false;try{framed=window.self!==window.top}catch(_){framed=true}
@@ -900,13 +939,13 @@ function printChooser(kind){
     <label class="pchk"><input type="checkbox" id="tpDuty" ${st.pDuty?"checked":""}> طباعة جدول المعلم بالمهام <small>(النصاب أعلى الجدول، ومناوبة الفسحة ونهاية الدوام وريادة الفصل أسفله)</small></label>
     ${st.pDuty?[["noDuty","بالمناوبة","سطري المناوبة"],["noLead","بريادة الفصل","سطر ريادة الفصل"]].map(([key,lb,ln])=>`<details class="dutyx"><summary>${dxSum(key,lb,ln)}</summary>
       <div class="checks">${st.teachers.map(t=>`<label><input type="checkbox" data-duty="${t.id}" data-dk="${key}" ${(st[key]||[]).includes(t.id)?"":"checked"}>${esc(t.n)}</label>`).join("")}</div></details>`).join(""):""}
-    <div class="seg tpk">${[["cur",curName],["t","جداول كل المعلمين"],["c","جداول كل الفصول"],["w","جدول الانتظار"],["dc","الجدول اليومي للفصول"],["dt","الجدول اليومي للمعلمين"],["a","ملخص الإسنادات"]].map(([k,l])=>`<button data-k="${k}" class="${k==kind?"on":""}">${l}</button>`).join("")}</div>
+    <div class="seg tpk">${[["cur",curName],["t","جداول كل المعلمين"],["c","جداول كل الفصول"],["w","جدول الانتظار"],["dc","الجدول اليومي للفصول"],["dt","الجدول اليومي للمعلمين"],["a","ملخص الإسنادات"],["s","جدول المناوبات"]].map(([k,l])=>`<button data-k="${k}" class="${k==kind?"on":""}">${l}</button>`).join("")}</div>
     <p class="note">مقاس الورق:</p><div class="seg tpn">${["A4","A3"].map(x=>`<button data-pp="${x}" class="${(st.paper||"A4")==x?"on":""}">${x}</button>`).join("")}</div>
     ${dk?`<p class="note">اليوم:</p><div class="seg tpk">${[["all","كامل الأسبوع"],...ad().map(i=>[String(i),ALL_DAYS[i]])].map(([v,l])=>`<button data-day="${v}" class="${String(day)==v?"on":""}">${l}</button>`).join("")}</div>`:""}
-    ${kind!="w"&&kind!="a"?`<p class="note">ألوان الخلفية في الجداول:</p><div class="seg tpn"><button data-bg="1" class="${st.pNoBg?"":"on"}">ملوّنة</button><button data-bg="0" class="${st.pNoBg?"on":""}">بدون ألوان</button></div>`:""}
+    ${kind!="w"&&kind!="a"&&kind!="s"?`<p class="note">ألوان الخلفية في الجداول:</p><div class="seg tpn"><button data-bg="1" class="${st.pNoBg?"":"on"}">ملوّنة</button><button data-bg="0" class="${st.pNoBg?"on":""}">بدون ألوان</button></div>`:""}
     ${kind=="cur"&&isGen?`<p class="note">محتوى الخانات:</p><div class="seg tpn"><button data-ns="0" class="${st.pNoSubj?"":"on"}">الفصل مع المادة</button><button data-ns="1" class="${st.pNoSubj?"on":""}">الفصول فقط</button></div>`:""}
     ${kind=="dc"||kind=="dt"?`<p class="note">محتوى الخانات:</p><div class="seg tpn"><button data-ns="0" class="${st.pNoSubj?"":"on"}">مع أسماء المواد</button><button data-ns="1" class="${st.pNoSubj?"on":""}">${kind=="dc"?"أسماء المعلمين فقط":"الفصول فقط"}</button></div>`:""}
-    ${kind=="a"?`<p class="note">يُطبع ملخص الإسنادات لكل المعلمين في ورق ${st.paper||"A4"} عمودي مع التوقيعات.</p>`:kind=="cur"?`<p class="note">${isGen?`يُطبع الجدول العام في ورقة ${st.paper||"A4"} أفقية واحدة مع التوقيعات، ويملأ الصفحة طولًا وعرضًا. اختر المقاس نفسه في نافذة الطباعة.`:"يُطبع الجدول المعروض حاليًا."}</p>`:`
+    ${kind=="s"?`<p class="note">يُطبع جدول المناوبات لكل الأيام في ورق ${st.paper||"A4"} عمودي مع التوقيعات.</p>`:kind=="a"?`<p class="note">يُطبع ملخص الإسنادات لكل المعلمين في ورق ${st.paper||"A4"} عمودي مع التوقيعات.</p>`:kind=="cur"?`<p class="note">${isGen?`يُطبع الجدول العام في ورقة ${st.paper||"A4"} أفقية واحدة مع التوقيعات، ويملأ الصفحة طولًا وعرضًا. اختر المقاس نفسه في نافذة الطباعة.`:"يُطبع الجدول المعروض حاليًا."}</p>`:`
     <p class="note">ورق ${st.paper||"A4"} عمودي. عدد الجداول في كل ورقة:</p>
     <div class="seg tpn">${[1,2,3,4,5].map(i=>`<button data-n="${i}" class="${i==n?"on":""}">${i}</button>`).join("")}</div>
     <p class="note">عدد الأوراق: <b>${Math.ceil(cnt()/n)}</b> لـ ${cnt()} ${unit}.${n>=2&&kind=="t"?" تبقى أسماء المواد داخل الجداول، وتُحذف القائمة أسفل كل جدول.":""}${kind=="w"&&!Object.keys(st.wslots||{}).length?" <b style='color:var(--warn)'>لم يُوزّع الانتظار بعد.</b>":""}</p>`}
@@ -917,7 +956,7 @@ function printChooser(kind){
     if(b.id=="tpGo"){w.remove();if(kind=="cur"){printPortrait=false;
         if(st.view=="teacher"&&st.pDuty&&st.curT){$("tInfo").querySelector(".dscreen")?.remove();$("tInfo").insertAdjacentHTML("afterend",`<div id="tDutyP">${dutyLines(st.curT)}</div>`);addEventListener("afterprint",()=>{$("tDutyP")?.remove();render()},{once:true});setTimeout(()=>{if($("tDutyP")){$("tDutyP").remove();render()}},60000)}
         fitPrint();window.print();return}
-      if(kind=="a"){printHTML(asgSheet(),true);return}
+      if(kind=="a"){printHTML(asgSheet(),true);return}if(kind=="s"){printHTML(dutySheet(),true);return}
       if(!cnt()){toast(kind=="t"?"لا يوجد معلمون":kind=="c"?"لا توجد فصول":"لا توجد أيام");return}st.tPer=n;save();
       printHTML(["w","dc","dt"].includes(kind)?dayPages(kind,pDays(),n):printPages(kind,null,n),true)}});draw(w)}
 /* ملاءمة الطباعة: تصغير كل ورقة (الجدول العام خاصة) لتُطبع في صفحة واحدة */
@@ -931,6 +970,7 @@ function fitPrint(){const P=PAPER[st.paper=="A3"?"A3":"A4"],[PW,PH]=P.land;if(!p
   document.querySelectorAll(".sheet.fitone").forEach(x=>{x.classList.remove("fitone","fitv");x.style.removeProperty("--pz");x.style.removeProperty("--rh");x.classList.remove("bigr");x.style.removeProperty("width")});
   const H=PH*0.95,HG=PH*0.985;
   for(const sh of sheets){if(!sh||!sh.querySelector("table"))continue;const gen=!!sh.querySelector("table.gen");
+    if(sh.classList.contains("dsumsh")){sh.style.zoom="";const HP=P.port[1]*0.95,h=sh.scrollHeight;if(h>HP&&HP/h>=0.62)sh.style.zoom=(HP/h*0.98).toFixed(4);continue}
     // جدول المعلم/الفصل المعروض: لا يُصغَّر إلا إن تجاوز الصفحة (مثل إضافة سطور المهام)، فيبقى في ورقة واحدة
     if(!gen&&sh.closest(".stage")){sh.classList.add("fitone","fitv");let h=sh.scrollHeight;if(h<=H){sh.style.setProperty("width",PW+"px","important");continue}
       let z=H/h;sh.style.setProperty("--pz",z.toFixed(4));for(let i=0;i<4;i++){const r=sh.getBoundingClientRect().height;if(r<=H*0.99)break;z=z*H*0.98/r;sh.style.setProperty("--pz",z.toFixed(4))}continue}
@@ -3265,19 +3305,20 @@ function taskModal(KIND){let ti=0;st.duties=st.duties||{};const DUTY=KIND=="duty
   const FLOORS=()=>[...new Set([...["الدور الأرضي","الدور الأول"],...(st.floors||[]),...Object.values(st.duties).flatMap(D=>D.f||[])])];
   const LOCS=()=>[...new Set([...["المقصف","ملعب الطائرة","ملعب السلة","ملعب القدم"],...(st.dutyLocs||[]),...Object.values(st.duties).flatMap(D=>(D.b||[]).map(x=>x.loc).filter(Boolean))])];
   const locSel=(attr,val,locs)=>`<select ${attr}><option value="" ${val?"":"selected"} disabled>اختر الموقع</option>${locs.map(l=>`<option ${l==val?"selected":""}>${esc(l)}</option>`).join("")}<option value="__new">➕ موقع آخر…</option></select>`;
-  const Dt=tid=>{const D=st.duties[tid]=st.duties[tid]||{};D.b=D.b||[];D.e=D.e||[];D.q=D.q||[];D.f=D.f||[];D.r=D.r||[];return D};
-  const clean=tid=>{const D=st.duties[tid];if(D&&!D.bl&&!(D.b||[]).length&&!(D.e||[]).length&&!(D.q||[]).length&&!(D.f||[]).length&&!(D.r||[]).length)delete st.duties[tid]};
+  const Dt=tid=>{const D=st.duties[tid]=st.duties[tid]||{};D.b=D.b||[];D.e=D.e||[];D.e2=D.e2||[];D.q=D.q||[];D.f=D.f||[];D.r=D.r||[];return D};
+  const clean=tid=>{const D=st.duties[tid];if(D&&!D.bl&&!(D.b||[]).length&&!(D.e||[]).length&&!(D.e2||[]).length&&!(D.q||[]).length&&!(D.f||[]).length&&!(D.r||[]).length)delete st.duties[tid]};
   const w=modal("",(e,w)=>{const t=e.target,T=st.teachers[ti];if(!T)return;
     if(t.dataset.tn!=null){ti=Math.max(0,Math.min(st.teachers.length-1,ti+(+t.dataset.tn)));draw();return}
     if(t.dataset.pick!=null){ti=+t.dataset.pick;draw();box.querySelector(".duedit")?.scrollIntoView({block:"start"});return}
     if(t.dataset.bd!=null){const d=+t.dataset.bd,D=Dt(T.id),i=D.b.findIndex(x=>x.d==d),loc=$("duLoc").value;if(i<0&&(!loc||loc=="__new")){toast("اختر موقع المعلم أولًا");$("duLoc").focus();return}if(i>=0)D.b.splice(i,1);else{D.bl=loc;D.b.push({d,loc})}clean(T.id);save();draw();return}
-    if(t.dataset.ed!=null){const d=+t.dataset.ed,D=Dt(T.id),i=D.e.indexOf(d);if(i>=0)D.e.splice(i,1);else D.e.push(d);clean(T.id);save();draw();return}
+    if(t.dataset.ed!=null||t.dataset.ed2!=null){const k=t.dataset.ed2!=null?"e2":"e",d=+(t.dataset.ed2??t.dataset.ed),D=Dt(T.id),i=D[k].indexOf(d);if(i>=0)D[k].splice(i,1);else D[k].push(d);clean(T.id);save();draw();return}
     if(t.dataset.qc!=null){const c=t.dataset.qc,D=Dt(T.id),i=D.q.indexOf(c);if(i>=0)D.q.splice(i,1);else D.q.push(c);clean(T.id);save();draw();return}
     if(t.dataset.rc!=null){const c=t.dataset.rc,D=Dt(T.id),i=D.r.indexOf(c);if(i>=0)D.r.splice(i,1);else D.r.push(c);clean(T.id);save();draw();return}
     if(t.dataset.fl!=null){const f=t.dataset.fl,D=Dt(T.id),i=D.f.indexOf(f);if(i>=0)D.f.splice(i,1);else D.f.push(f);clean(T.id);save();draw();return}
     if(t.id=="flNew"){const v=cleanName(prompt("اسم الدور أو الموقع:")||"");if(v){st.floors=[...new Set([...(st.floors||[]),v])];save();draw()}return}
     if(t.id=="tkBack"){w.remove();$("bDuty").click();return}
-    if(t.id=="duClr"){arm(t,"تأكيد المسح؟",()=>{for(const id of Object.keys(st.duties)){const D=st.duties[id];if(DUTY){delete D.b;delete D.e;delete D.bl}else if(LEAD){delete D.r}else{delete D.q;delete D.f}clean(id)}save();draw();render();toast(DUTY?"مُسحت كل المناوبات":LEAD?"مُسح كل رواد الفصول":"مُسح كل الإشراف")});return}
+    if(t.id=="duClr"){arm(t,"تأكيد المسح؟",()=>{for(const id of Object.keys(st.duties)){const D=st.duties[id];if(DUTY){delete D.b;delete D.e;delete D.e2;delete D.bl}else if(LEAD){delete D.r}else{delete D.q;delete D.f}clean(id)}save();draw();render();toast(DUTY?"مُسحت كل المناوبات":LEAD?"مُسح كل رواد الفصول":"مُسح كل الإشراف")});return}
+    if(t.id=="duSum"){w.remove();dutySummary();return}
     if(t.id=="duPrint"){w.remove();st.pDuty=true;save();printChooser("t");return}});
   const box=w.querySelector(".box");box.style.width="min(880px,100%)";
   const newLoc=sel=>{const v=cleanName(prompt("اسم الموقع الجديد:")||"");if(!v){draw();return null}st.dutyLocs=[...new Set([...(st.dutyLocs||[]),v])];save();return v};
@@ -3295,7 +3336,7 @@ function taskModal(KIND){let ti=0;st.duties=st.duties||{};const DUTY=KIND=="duty
       ${LEAD?`<div class="dusec"><p class="sub">👨‍🏫 ريادة الفصل <small>— يمكن اختيار أكثر من فصل</small></p><div class="dudays">${st.classes.map(c=>{const tk=rTaken(c.id);return `<button data-rc="${c.id}" class="${(D.r||[]).includes(c.id)?"on r":""}" title="${tk.length?"رائده: "+esc(tk.join("، ")):""}">${esc(shortCls(c))}${tk.length?" •":""}</button>`}).join("")}</div><p class="note">الفصل الذي بجانبه • له رائد آخر.</p></div>`:DUTY?`<div class="dusec"><p class="sub">☕ مناوبة الفسحة <small>— اختر موقع المعلم ثم اضغط أيام مناوبته</small></p>
        <label class="duloc">موقع مناوبة المعلم${locSel('id="duLoc"',D.bl||(D.b||[])[0]?.loc||"",locs)}</label>
        <div class="dudays">${days.map(d=>{const x=bOf(d.i);return `<div class="duday ${x?"on":""}"><button data-bd="${d.i}">${ALL_DAYS[d.i]}</button></div>`}).join("")}</div></div>
-      <div class="dusec"><p class="sub">🏁 مناوبة نهاية الدوام</p><div class="dudays">${days.map(d=>`<button data-ed="${d.i}" class="${(D.e||[]).includes(d.i)?"on e":""}">${ALL_DAYS[d.i]}</button>`).join("")}</div></div>
+      <div class="dusec"><p class="sub">🏁 مناوبة نهاية الدوام <small>— تتناوب أسبوعًا بعد أسبوع</small></p>${[["e","ed","مناوبة١"],["e2","ed2","مناوبة٢"]].map(([k,a,l])=>`<div class="duerow"><b>${l}</b><div class="dudays">${days.map(d=>`<button data-${a}="${d.i}" class="${(D[k]||[]).includes(d.i)?"on e":""}">${ALL_DAYS[d.i]}</button>`).join("")}</div></div>`).join("")}</div>
 `:`<div class="dusec"><p class="sub">🚩 الإشراف على الطابور <small>— يمكن اختيار أكثر من فصل</small></p><div class="dudays">${st.classes.map(c=>{const tk=qTaken(c.id);return `<button data-qc="${c.id}" class="${(D.q||[]).includes(c.id)?"on q":""}" title="${tk.length?"مسند أيضًا لـ: "+esc(tk.join("، ")):""}">${esc(shortCls(c))}${tk.length?" •":""}</button>`}).join("")}</div></div>
       <div class="dusec"><p class="sub">🏫 مراقب دور <small>— يمكن اختيار أكثر من دور</small></p><div class="dudays">${fls.map(f=>`<button data-fl="${esc(f)}" class="${(D.f||[]).includes(f)?"on f":""}">${esc(f)}</button>`).join("")}<button id="flNew">➕ دور آخر</button></div></div>`}
       ${dutyLines(T.id,false)||`<p class="note">لا توجد مناوبات لهذا المعلم.</p>`}
@@ -3304,8 +3345,8 @@ function taskModal(KIND){let ti=0;st.duties=st.duties||{};const DUTY=KIND=="duty
      ${LEAD?(()=>{const no=st.classes.filter(c=>!st.teachers.some(x=>(st.duties[x.id]?.r||[]).includes(c.id)));return no.length?`<p class="note warn">فصول بدون رائد: ${no.map(c=>esc(shortCls(c))).join("، ")}</p>`:`<p class="note">✔ لكل فصل رائد.</p>`})():""}
      <div class="dutab"><table><thead><tr><th class="dn">المعلم</th>${DUTY?`<th>الفسحة</th><th>نهاية الدوام</th>`:LEAD?`<th>ريادة الفصل</th>`:`<th>الطابور</th><th>مراقب دور</th>`}</tr></thead><tbody>
       ${st.teachers.map((x,i)=>{const o=dutyOf(x.id);return `<tr class="${i==ti?"cur":""}"><th class="dn"><button class="dulink" data-pick="${i}">${esc(x.n)}</button></th>${DUTY?`<td>${esc(o.b)||"—"}</td><td>${esc(o.e)||"—"}</td>`:LEAD?`<td>${esc(o.r)||"—"}</td>`:`<td>${esc(o.q)||"—"}</td><td>${esc(o.f)||"—"}</td>`}</tr>`}).join("")}
-     </tbody>${DUTY?`<tfoot><tr><th class="dn">عدد المناوبين</th><td colspan="2">${days.map(d=>`${ALL_DAYS[d.i]}: فسحة ${st.teachers.filter(x=>(st.duties[x.id]?.b||[]).some(y=>y.d==d.i)).length}، نهاية ${st.teachers.filter(x=>(st.duties[x.id]?.e||[]).includes(d.i)).length}`).join(" — ")}</td></tr></tfoot>`:""}</table></div>
-     <div class="actions"><button class="primary" id="duPrint">🖨 طباعة جداول المعلمين بالمهام</button><button id="tkBack">رجوع للمهام</button><button class="del" id="duClr">مسح الكل</button><button data-close>تم</button></div>`;
+     </tbody>${DUTY?`<tfoot><tr><th class="dn">عدد المناوبين</th><td colspan="2" style="white-space:normal;line-height:1.7">${days.map(d=>`${ALL_DAYS[d.i]}: فسحة ${st.teachers.filter(x=>(st.duties[x.id]?.b||[]).some(y=>y.d==d.i)).length}، نهاية١ ${st.teachers.filter(x=>(st.duties[x.id]?.e||[]).includes(d.i)).length}، نهاية٢ ${st.teachers.filter(x=>(st.duties[x.id]?.e2||[]).includes(d.i)).length}`).join(" — ")}</td></tr></tfoot>`:""}</table></div>
+     <div class="actions">${DUTY?`<button class="primary" id="duSum">📋 جدول المناوبات وطباعته</button>`:""}<button class="${DUTY?"":"primary"}" id="duPrint">🖨 طباعة جداول المعلمين بالمهام</button><button id="tkBack">رجوع للمهام</button><button class="del" id="duClr">مسح الكل</button><button data-close>تم</button></div>`;
     $("duT").onchange=e=>{ti=+e.target.value;draw()}}
   ti=Math.max(0,st.teachers.findIndex(t=>t.id==st.curT));draw()};
 /* ===== التوقيع الإلكتروني لجداول المعلمين: الوكيل ثم المدير ثم المعلم، ولكل منهم ملاحظة ===== */
@@ -3474,7 +3515,7 @@ $("bAdmin").onclick=()=>{const w=modal(`<h3>بيانات الهيئة الإدا
     for(const[k,m,,ni]of ADMIN_ROLES){st[k]=cleanName($("ad_"+k).value);st[m]=cleanPhone($("ad_"+m).value);st[ni]=cleanNid($("ad_"+ni).value)}
     save();render();w.remove();toast("حُفظت بيانات الهيئة الإدارية ✔")})};
 /* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
-const APP_VER="2026-12-12l";
+const APP_VER="2026-12-12n";
 async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
   if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
