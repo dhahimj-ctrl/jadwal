@@ -496,6 +496,7 @@ body.signmode .wrap,body.signmode #gate,body.signmode .updbar,body.signmode #bIn
 .spad .spclr{align-self:flex-start;padding:5px 12px;font-size:13px}.sphint{font-size:12px;color:var(--muted)}
 .box textarea,.sgcard textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%}
 .sgitem summary{cursor:pointer;font-size:15px}.sgitem summary span{font-size:13px;color:var(--warn);margin-inline-start:8px}.sgitem summary span.ok{color:var(--accent)}
+.sgdone{align-items:center;text-align:center;margin-top:12vh;gap:12px}.sgok{width:76px;height:76px;border-radius:50%;background:#1f6f5c;color:#fff;font-size:42px;display:flex;align-items:center;justify-content:center}.sgdone button{width:min(320px,100%)}
 .sgsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media (max-width:620px){.sgsteps{grid-template-columns:1fr}}
 .sgstep{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.sgstep.done{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .sgstep span{font-variant-numeric:tabular-nums}.sgbtns{display:flex;gap:6px;flex-wrap:wrap}.sgstep button{padding:6px 10px;font-size:13px}
@@ -3409,6 +3410,12 @@ function signDeputy(b,D,done){if(!(st.deputyNid&&nidOk(st.deputyNid))){toast("أ
 /* ===== صفحة التوقيع العامة (تفتح من الرابط دون تسجيل دخول) ===== */
 function signBoxes(x){return `<div class="sgboxes">${SIGN_ROLES.map(([k,l])=>{const v=x[k],nm=k=="d"?x.deputy:k=="p"?x.principal:x.teacher;
   return `<div class="sgbox ${v?"on":""}"><div class="sgbh"><b>${l}</b><span>${esc(nm||"")}</span></div>${v?`<img src="${v.sig}" alt="توقيع ${l}"><div class="sgdate">${fmtTS(v.at)}${v.v?" — ✔ مؤكَّد بالسجل المدني":""}</div>`:`<div class="sgwait">بانتظار التوقيع</div>`}<div class="sgnote"><b>ملاحظة:</b> ${v?.note?esc(v.note):"—"}</div></div>`}).join("")}</div>`}
+// بعد التوقيع: رسالة شكر ثم محاولة إغلاق الصفحة تلقائيًا (بعض المتصفحات لا تسمح بالإغلاق، فتبقى رسالة مختصرة فقط)
+function signDone(msg){const r=$("signApp");r.innerHTML=`<div class="sgcard sgdone"><div class="sgok">✔</div><h2>تم التوقيع بنجاح</h2><p class="note">${msg}</p><p class="note" id="sgClose">ستُغلق الصفحة تلقائيًا خلال <b id="sgCnt">3</b> ثوانٍ…</p><button class="primary" id="sgX">إغلاق الصفحة</button><button id="sgView">عرض الجدول الموقّع</button></div>`;
+  let n=3;const tryClose=()=>{try{window.close()}catch(_){}setTimeout(()=>{const c=$("sgClose");if(c)c.textContent="يمكنك الآن إغلاق الصفحة، لم يعد مطلوبًا منك أي إجراء."},400)};
+  const iv=setInterval(()=>{n--;const e=$("sgCnt");if(e)e.textContent=n;if(n<=0){clearInterval(iv);tryClose()}},1000);
+  $("sgX").onclick=()=>{clearInterval(iv);tryClose();if(history.length>1)setTimeout(()=>history.back(),500)};
+  $("sgView").onclick=()=>{clearInterval(iv);location.reload()}}
 function signSheet(x){return `<div class="sheet sgsheet"><h2>${esc(x.school)}</h2><h3><b>جدول المعلم: ${esc(x.teacher)}</b><span>${esc(x.nis||"")}</span></h3>${x.html}${signBoxes(x)}</div>`}
 async function signBoot(){const q=new URLSearchParams(location.search),sid=q.get("sign"),bid=q.get("signb"),key=q.get("k");
   document.body.classList.add("signmode");$("gate").hidden=true;const root=document.createElement("div");root.id="signApp";document.body.appendChild(root);
@@ -3423,7 +3430,7 @@ async function signBoot(){const q=new URLSearchParams(location.search),sid=q.get
         if(can){const pad=sigPad($("sPad"));$("sGo").onclick=async()=>{const sig=pad.get();if(!sig){toast("ارسم توقيعك أولًا");return}let auth=key;
           if(x.needT){const nv=cleanNid($("sNid").value);if(!/^[12]\d{9}$/.test(nv)){toast("أدخل رقم السجل المدني (10 أرقام)");$("sNid").focus();return}auth=key+":"+await nidHash(nv,sid)}
           $("sGo").disabled=true;$("sGo").textContent="جارٍ التوقيع…";
-          try{await ref.update({t:{name:x.teacher,sig,note:$("sNote").value.trim(),at:Date.now(),v:x.needT?1:0},tAuth:auth});toast("تم التوقيع ✔");show()}catch(err){toast(x.needT&&/permission|insufficient/i.test(String(err?.message))?"رقم السجل المدني غير صحيح":"تعذر التوقيع: "+signErr(err));$("sGo").disabled=false;$("sGo").textContent="توقيع واعتماد"}}}};
+          try{await ref.update({t:{name:x.teacher,sig,note:$("sNote").value.trim(),at:Date.now(),v:x.needT?1:0},tAuth:auth});signDone("شكرًا لك، وصل توقيعك على جدولك. يبقى الرابط صالحًا لعرض جدولك الموقّع أو حفظه في أي وقت.")}catch(err){toast(x.needT&&/permission|insufficient/i.test(String(err?.message))?"رقم السجل المدني غير صحيح":"تعذر التوقيع: "+signErr(err));$("sGo").disabled=false;$("sGo").textContent="توقيع واعتماد"}}}};
       await show();return}
     if(bid){const bs=await db.collection("signBatches").doc(bid).get();if(!bs.exists){msg("هذا الرابط غير صالح أو حُذفت الدفعة.",1);return}const B=bs.data();
       const load=async()=>{const docs=await Promise.all(B.items.map(async it=>{const s=await db.collection("signs").doc(it.id).get();return{it,x:s.exists?s.data():null}}));return docs.filter(d=>d.x)};
@@ -3438,8 +3445,8 @@ async function signBoot(){const q=new URLSearchParams(location.search),sid=q.get
         const signOne=async id=>{const sig=pad.get();if(!sig){toast("ارسم توقيعك أولًا");return false}const it=B.items.find(i=>i.id==id),x=L.find(d=>d.it.id==id)?.x||{},note=root.querySelector(`[data-pn="${id}"]`)?.value.trim()||"";let auth=it.pk;if(!x.needP)return false;
           {const nv=cleanNid($("pNid")?.value||"");if(!/^[12]\d{9}$/.test(nv)){toast("أدخل رقم السجل المدني (10 أرقام)");$("pNid")?.focus();return false}auth=it.pk+":"+await nidHash(nv,id)}
           try{await db.collection("signs").doc(id).update({p:{name:B.principal||"",sig,note,at:Date.now(),v:x.needP?1:0},pAuth:auth})}catch(err){if(x.needP&&/permission|insufficient/i.test(String(err?.message)))throw new Error("رقم السجل المدني غير صحيح");throw err}return true};
-        root.querySelectorAll("[data-ps]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{if(await signOne(b.dataset.ps)){toast("تم التوقيع ✔");show()}else b.disabled=false}catch(err){toast(err.message.includes("السجل")?err.message:"تعذر التوقيع: "+signErr(err));b.disabled=false}});
-        const all=$("pAll");if(all)all.onclick=async()=>{if(pad.empty()){toast("ارسم توقيعك أولًا");return}all.disabled=true;all.textContent="جارٍ التوقيع…";let n=0;try{for(const d of ready){if(!await signOne(d.it.id))break;n++}if(n)toast(`وُقّع ${n} جدول ✔`)}catch(err){toast(err.message.includes("السجل")?err.message:"تعذر التوقيع: "+signErr(err))}if(n)show();else{all.disabled=false;all.textContent=`توقيع كل الجداول الجاهزة (${ready.length})`}}};
+        root.querySelectorAll("[data-ps]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{if(await signOne(b.dataset.ps)){const left=(await load()).filter(d=>d.x.d&&!d.x.p&&d.x.needP).length;if(!left){signDone("شكرًا لك، وُقّعت كل الجداول الجاهزة.");return}toast("تم التوقيع ✔");show()}else b.disabled=false}catch(err){toast(err.message.includes("السجل")?err.message:"تعذر التوقيع: "+signErr(err));b.disabled=false}});
+        const all=$("pAll");if(all)all.onclick=async()=>{if(pad.empty()){toast("ارسم توقيعك أولًا");return}all.disabled=true;all.textContent="جارٍ التوقيع…";let n=0;try{for(const d of ready){if(!await signOne(d.it.id))break;n++}if(n){const left=(await load()).filter(d=>d.x.d&&!d.x.p&&d.x.needP).length;if(!left){signDone(`وُقّع ${n} جدول. شكرًا لك، لم يتبقَّ جداول بانتظار توقيعك.`);return}toast(`وُقّع ${n} جدول ✔`)}}catch(err){toast(err.message.includes("السجل")?err.message:"تعذر التوقيع: "+signErr(err))}if(n)show();else{all.disabled=false;all.textContent=`توقيع كل الجداول الجاهزة (${ready.length})`}}};
       await show();return}
   }catch(err){msg("تعذر التحميل: "+signErr(err),1)}}
 
@@ -3467,7 +3474,7 @@ $("bAdmin").onclick=()=>{const w=modal(`<h3>بيانات الهيئة الإدا
     for(const[k,m,,ni]of ADMIN_ROLES){st[k]=cleanName($("ad_"+k).value);st[m]=cleanPhone($("ad_"+m).value);st[ni]=cleanNid($("ad_"+ni).value)}
     save();render();w.remove();toast("حُفظت بيانات الهيئة الإدارية ✔")})};
 /* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
-const APP_VER="2026-12-12k";
+const APP_VER="2026-12-12l";
 async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
   if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
