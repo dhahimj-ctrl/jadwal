@@ -119,7 +119,7 @@ button.del{color:var(--danger);padding:6px 10px}
 .crow{display:grid;grid-template-columns:1fr auto;gap:8px}
 .addrow{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .addrow.s{grid-template-columns:1fr 110px auto}
-.addrow.t{grid-template-columns:1fr 150px auto}
+.addrow.t{grid-template-columns:1fr 125px 125px auto}
 .addrow.c{grid-template-columns:1fr auto}
 @media (max-width:480px){.addrow.t,.trow,.thead{grid-template-columns:1fr 1fr}.trow .n,.thead span:first-child{display:none}}
 .total{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -211,7 +211,7 @@ table.gen td[data-gk]:not([data-gc]):hover{background:#eef6f2}
 table.gen th[data-tn]{cursor:pointer}
 table.gen th[data-tn]:hover{background:#d8e8e1}
 table.gen td.src{outline:3px solid #1f6f5c;outline-offset:-3px}
-.trow,.thead{grid-template-columns:86px 1fr 150px auto!important}
+.trow,.thead{grid-template-columns:86px 1fr 125px 125px auto!important}
 .ordc{display:flex;align-items:center;gap:2px}
 .ordc button{padding:2px 6px;font-size:11px;line-height:1.4}
 .ordc input{width:34px;padding:4px 2px;text-align:center;font-variant-numeric:tabular-nums}
@@ -481,6 +481,40 @@ body.pm.nosj table.gen td .sj{display:none}body.pm.nosj table.gen td .c{font-siz
 .wtab td.has{background:var(--panel);color:#1d2733}
 .wtab td span{color:#b8c3cc;font-weight:400}
 .wtab td.wex{background:repeating-linear-gradient(45deg,#f4f6f8 0 6px,#e9edf0 6px 12px);color:#8a96a3;font-size:11px;font-weight:500;cursor:not-allowed}
+body.signmode .wrap,body.signmode #gate,body.signmode .updbar,body.signmode #bInstall{display:none!important}
+#signApp{max-width:900px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sgcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.sgcard h2{margin:0;font-family:var(--display);color:var(--accent)}
+.sgsheet{min-width:0;padding:16px}.sgsheet table.tt td{height:52px;cursor:default}
+.sgboxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media (max-width:620px){.sgboxes{grid-template-columns:1fr}#signApp{padding:8px}.sgsheet{padding:8px;overflow-x:auto}.sgsheet table.tt{min-width:560px}}
+.sgbox{border:1.5px solid #9aa8b5;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-height:150px;color:#1d2733;background:#fff}
+.sgbox.on{border-color:#1f6f5c}.sgbh b{display:block;color:#1f6f5c}.sgbh span{font-size:13px}
+.sgbox img{max-width:100%;height:60px;object-fit:contain;align-self:center}.sgwait{color:#9aa8b5;text-align:center;padding:18px 0;font-size:13px}
+.sgdate{font-size:11px;color:#5d6b7a;text-align:center}.sgnote{font-size:13px;border-top:1px dashed #cfd7df;padding-top:4px;white-space:pre-wrap}.sgnote b{color:#5d6b7a}
+.spad{display:flex;flex-direction:column;gap:6px}.spad canvas{width:100%;height:170px;border:2px dashed #1f6f5c;border-radius:10px;background:#fff;touch-action:none}
+.spad .spclr{align-self:flex-start;padding:5px 12px;font-size:13px}.sphint{font-size:12px;color:var(--muted)}
+.box textarea,.sgcard textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%}
+.sgitem summary{cursor:pointer;font-size:15px}.sgitem summary span{font-size:13px;color:var(--warn);margin-inline-start:8px}.sgitem summary span.ok{color:var(--accent)}
+.sgsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media (max-width:620px){.sgsteps{grid-template-columns:1fr}}
+.sgstep{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.sgstep.done{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.sgstep span{font-variant-numeric:tabular-nums}.sgbtns{display:flex;gap:6px;flex-wrap:wrap}.sgstep button{padding:6px 10px;font-size:13px}
+.sgtab{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.sgtab table{border-collapse:collapse;width:100%;font-size:13px;table-layout:auto}.sgtab th,.sgtab td{border:1px solid var(--line);padding:4px 6px;height:auto;cursor:default}
+.sgtab thead th{position:sticky;top:0;background:#1f6f5c;color:#fff}.sgtab tbody th{text-align:right;white-space:nowrap;background:var(--bg);color:var(--ink);width:auto;font-family:var(--body);font-size:13px}
+.sgtab td.ok{color:#2e8b57;font-weight:800}.sgtab td.nt{font-size:12px;text-align:right;max-width:240px}.sgtab td button{padding:3px 8px;font-size:12px;margin:1px}
+@media print{body.signmode #signApp{padding:0}body.signmode .sgact,body.signmode .sgcard:not(.sgitem)>.spad{display:none!important}.sgboxes{break-inside:avoid}}
+.admrow{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:grid;grid-template-columns:1fr 140px 140px;gap:8px;align-items:end}.admrow .sub{grid-column:1/-1;margin:0;color:var(--accent)}
+@media (max-width:480px){.admrow{grid-template-columns:1fr}}
+.checks label.nonid{opacity:.6}.checks label.nonid small{color:var(--warn)}
+.sigimg{display:none}
+body.psig .sigimg:not([hidden]){display:block;height:46px;max-width:170px;object-fit:contain;margin:2px auto -6px}
+body.psig .sigimg.in{display:inline-block;height:30px;max-width:110px;vertical-align:middle;margin:0 4px}
+body.psig .tfoot .sigimg.in+.sigdots{display:none}
+.tp3 .sigimg.in,.tp4 .sigimg.in,.tp5 .sigimg.in{height:20px!important}
+.admsig{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:6px}
+.admsig .sgprev{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.admsig .sgprev img{height:60px;max-width:220px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px}
+.admsig button{padding:5px 10px;font-size:13px}
 .pchk{flex-direction:row!important;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--ink)!important;border:2px solid var(--accent);border-radius:10px;padding:10px 12px;cursor:pointer;flex-wrap:wrap}
 .dutyx{border:1px solid var(--line);border-radius:10px;padding:6px 10px}.dutyx summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--accent);padding:4px 0}.dutyx .checks{max-height:220px;overflow:auto;margin-top:6px}
 .pchk input{width:20px;height:20px;accent-color:var(--accent)}.pchk small{font-weight:500;color:var(--muted);font-size:12px}
@@ -529,6 +563,7 @@ table.tt td.duty.on{background:#fff3d6!important}table.tt td.duty.on .s{color:#7
     <button class="ico" id="bSave" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2z"/><path d="M8 3v5h7V3"/><rect x="7" y="13" width="10" height="7" rx="1"/></svg>حفظ ▾</button>
     <button class="ico" id="bTbls"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="15" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/><path d="M6.5 8h6M6.5 12h6"/></svg>الجداول المحفوظة</button>
     <button class="ico" id="bSchool"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>بيانات المدرسة</button>
+    <button class="ico" id="bAdmin"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2.2"/><circle cx="19" cy="10" r="2.2"/><path d="M7 20v-1.5a5 5 0 0 1 10 0V20"/><path d="M1.5 20v-1a3.5 3.5 0 0 1 5-3.2M22.5 20v-1a3.5 3.5 0 0 0-5-3.2"/></svg>الهيئة الإدارية</button>
     <button class="ico" id="bTeach"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14c2 .7 3 2.8 3 6"/></svg>المعلمون</button>
     <button class="ico" id="bAsg"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v3h6V3"/><path d="M8 11l2 2 4-4M8 17h8"/></svg>الإسنادات</button>
     <button class="ico" id="bRules"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h6M4 18h10"/><circle cx="17" cy="6" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>الشروط</button>
@@ -537,6 +572,7 @@ table.tt td.duty.on{background:#fff3d6!important}table.tt td.duty.on .s{color:#7
     <button class="ico" id="bSubj"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6M9 12h6"/></svg>المواد</button>
     <button class="ico" id="bTch"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/><rect x="3" y="3" width="18" height="18" rx="2" opacity=".35"/></svg>جداول المعلمين</button>
     <button class="ico" id="bWTab"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/><circle cx="15.5" cy="14.5" r="3"/><path d="M15.5 13v1.6l1 .8"/></svg>جدول الانتظار</button>
+    <button class="ico" id="bSign"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M5 16c3-1 4-7 6-7s1 5 3 5 2-3 4-3"/><path d="M15 4l5 5-7 7H8v-5z" opacity=".45"/></svg>توقيع الجداول</button>
     <button class="ico" id="bDuty" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/><path d="M4 4l2 1.5M20 4l-2 1.5"/><path d="M9 15l3 2 3-2"/></svg>المناوبات</button>
     <button class="ico" id="bAuto"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>توزيع تلقائي</button>
     <button class="ico" id="bClear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>تفريغ</span></button>
@@ -571,9 +607,9 @@ table.tt td.duty.on{background:#fff3d6!important}table.tt td.duty.on .s{color:#7
       <table id="tbl"></table>
       <div id="tInfo"></div>
       <div class="foot">
-        <div><b>وكيل الشؤون التعليمية</b><span id="vDeputy"></span><i>التوقيع</i></div>
+        <div><b>وكيل الشؤون التعليمية</b><span id="vDeputy"></span><img class="sigimg" id="vDeputyImg" alt=""><i>التوقيع</i></div>
         <div id="vTeacherSig" hidden><b>المعلم</b><span id="vTeacherName"></span><i>التوقيع</i></div>
-        <div><b>مدير المدرسة</b><span id="vPrincipal"></span><i>التوقيع</i></div>
+        <div><b>مدير المدرسة</b><span id="vPrincipal"></span><img class="sigimg" id="vPrincipalImg" alt=""><i>التوقيع</i></div>
       </div>
     </div>
   </div>
@@ -618,6 +654,9 @@ function cleanPhone(v){
   return s;
 }
 const phoneOk=s=>!s||/^05\d{8}$/.test(s);
+// السجل المدني / الإقامة: 10 أرقام تبدأ بـ 1 أو 2
+function cleanNid(v){return String(v??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"")}
+const nidOk=s=>!s||/^[12]\d{9}$/.test(s);
 
 /* ===== البيانات ===== */
 function sample(){
@@ -754,7 +793,9 @@ function teacherInfo(tid){const m={};
   const wn=waitCount(tid);if(wn)items.push(`<span>الانتظار: ${wn}</span>`);
   return items.length?`<div class="tinfo">${items.join("")}</div>`:"";
 }
-function sigFoot(mid){return `<div class="foot"><div><b>وكيل الشؤون التعليمية</b><span>${esc(st.deputy||"—")}</span><i>التوقيع</i></div>${mid||""}<div><b>مدير المدرسة</b><span>${esc(st.principal||"—")}</span><i>التوقيع</i></div></div>`}
+// صورة التوقيع المحفوظ (تظهر في الطباعة فقط إذا اختير «إدراج التوقيعات»)
+const sigImg=k=>st[k]?`<img class="sigimg" src="${st[k]}" alt="">`:"";
+function sigFoot(mid){return `<div class="foot"><div><b>وكيل الشؤون التعليمية</b><span>${esc(st.deputy||"—")}</span>${sigImg("deputySig")}<i>التوقيع</i></div>${mid||""}<div><b>مدير المدرسة</b><span>${esc(st.principal||"—")}</span>${sigImg("principalSig")}<i>التوقيع</i></div></div>`}
 function genSheet(sub){return `<div class="sheet pa">${st.approved?"":`<div class="draftmark">مسودة — غير معتمد</div>`}<h2>${esc(st.school||"")}</h2><h3><b>الجدول العام</b>${sub?`<span>${esc(sub)}</span>`:""}</h3><table class="gen">${genTable()}</table>${sigFoot()}</div>`}
 function printHTML(html,portrait){let framed=false;try{framed=window.self!==window.top}catch(_){framed=true}
   if(framed){toast("الطباعة غير متاحة داخل صفحة الرابط. حمّل الملف وافتحه في Chrome ثم اطبع");return}
@@ -785,11 +826,11 @@ function classTableP(cid,short){const days=activeDays(),max=Math.max(0,...days.m
 function teacherPages(ids,n){return printPages("t",ids,n)}
 function printPages(kind,ids,n){n=Math.min(5,Math.max(1,+n||1));const T=kind=="t"?(ids||st.teachers.map(t=>t.id)).map(id=>teacher(id)).filter(Boolean):(ids||st.classes.map(c=>c.id)).map(id=>cls(id)).filter(Boolean),pages=[];
   for(let i=0;i<T.length;i+=n)pages.push(T.slice(i,i+n));
-  const sig=(b,v)=>`<div><b>${b}</b> ${v?esc(v):""} <i>التوقيع: ............</i></div>`;
+  const sig=(b,v,k)=>`<div><b>${b}</b> ${v?esc(v):""} <i>التوقيع: ${k&&st[k]?`<img class="sigimg in" src="${st[k]}" alt="">`:""}<span class="sigdots">............</span></i></div>`;
   const blk=x=>`<div class="tblock">
     <div class="thead"><b>${esc(st.school||"")}</b>${locked()?"":`<em class="dm">مسودة</em>`}<span>${kind=="t"?`جدول المعلم: <b>${esc(x.n)}</b> — النصاب: ${teacherLoad(x.id)} حصة${waitCount(x.id)?` + ${waitCount(x.id)} انتظار`:""}`:`جدول الفصل: <b>${esc(x.n)}</b>`}</span></div>
     <table class="tt">${kind=="t"?teacherTable(x.id,false,n>=3):classTableP(x.id,n>=3)}</table>${kind=="t"&&st.pDuty?dutyLines(x.id):""}${kind=="t"&&n==1?teacherInfo(x.id):""}
-    <div class="tfoot">${sig("وكيل الشؤون التعليمية",st.deputy||"—")}${kind=="t"?sig("المعلم",""):""}${sig("مدير المدرسة",st.principal||"—")}</div></div>`;
+    <div class="tfoot">${sig("وكيل الشؤون التعليمية",st.deputy||"—","deputySig")}${kind=="t"?sig("المعلم",""):""}${sig("مدير المدرسة",st.principal||"—","principalSig")}</div></div>`;
   return pages.map(g=>`<div class="tpage tp${n}">${g.map(blk).join("")}</div>`).join("")}
 // نافذة الطباعة: الجدول المعروض، أو جداول كل المعلمين/الفصول بعدد 1-5 في الورقة
 // جداول اليوم الواحد: الانتظار، أو الفصول، أو المعلمين (اليوم في الأعلى والحصص في الصف العلوي)
@@ -802,9 +843,9 @@ function dayTableP(kind,di){const d=st.days[di],P=d.count;let h=`<thead><tr><th 
   return h+"</tbody>"}
 function dayPages(kind,days,n){n=Math.min(5,Math.max(1,+n||1));const pages=[];for(let i=0;i<days.length;i+=n)pages.push(days.slice(i,i+n));
   const title={w:"جدول الانتظار",dc:"الجدول اليومي للفصول",dt:"الجدول اليومي للمعلمين"}[kind];
-  const sig=(b,v)=>`<div><b>${b}:</b> ${v?esc(v):""} — <i>التوقيع: ........</i></div>`;
+  const sig=(b,v,k)=>`<div><b>${b}:</b> ${v?esc(v):""} — <i>التوقيع: ${k&&st[k]?`<img class="sigimg in" src="${st[k]}" alt="">`:""}<span class="sigdots">........</span></i></div>`;
   const blk=di=>`<div class="tblock"><div class="thead"><b>${esc(st.school||"")}</b>${locked()?"":`<em class="dm">مسودة</em>`}<span>${title} — <b class="dayname">${ALL_DAYS[di]}</b></span></div>
-    <table class="tt dtab ${kind}">${dayTableP(kind,di)}</table><div class="tfoot">${sig("وكيل الشؤون التعليمية",st.deputy||"—")}${sig("مدير المدرسة",st.principal||"—")}</div></div>`;
+    <table class="tt dtab ${kind}">${dayTableP(kind,di)}</table><div class="tfoot">${sig("وكيل الشؤون التعليمية",st.deputy||"—","deputySig")}${sig("مدير المدرسة",st.principal||"—","principalSig")}</div></div>`;
   return pages.map(g=>`<div class="tpage tp${n} dp">${g.map(blk).join("")}</div>`).join("")}
 function printAllTeachers(){printChooser("t")}
 /* ===== ملخص الإسنادات: لكل معلم موادّه وفصوله وعدد الحصص والنصاب والانتظار ===== */
@@ -834,6 +875,7 @@ function printChooser(kind){
   const cnt=()=>["w","dc","dt"].includes(kind)?pDays().length:kind=="t"?st.teachers.length:st.classes.length;
   const isGen=st.view!="class"&&st.view!="teacher",curName=isGen?"الجدول العام":st.view=="teacher"?"جدول المعلم المعروض":"جدول الفصل المعروض";
   const draw=w=>{const dk=["w","dc","dt"].includes(kind),unit=dk?"يوم":kind=="t"?"معلمًا":"فصلًا";w.querySelector(".box").innerHTML=`<h3>طباعة</h3>
+    ${st.deputySig||st.principalSig?`<label class="pchk"><input type="checkbox" id="tpSig" ${st.pSig?"checked":""}> إدراج توقيع ${[st.deputySig&&"الوكيل",st.principalSig&&"المدير"].filter(Boolean).join(" و")} <small>(يظهر أسفل الجداول على الشاشة وفي الطباعة)</small></label>`:""}
     <label class="pchk"><input type="checkbox" id="tpDuty" ${st.pDuty?"checked":""}> طباعة جدول المعلم بالمهام <small>(النصاب أعلى الجدول، ومناوبة الفسحة ونهاية الدوام وريادة الفصل أسفله)</small></label>
     ${st.pDuty?[["noDuty","بالمناوبة","سطري المناوبة"],["noLead","بريادة الفصل","سطر ريادة الفصل"]].map(([key,lb,ln])=>`<details class="dutyx"><summary>${dxSum(key,lb,ln)}</summary>
       <div class="checks">${st.teachers.map(t=>`<label><input type="checkbox" data-duty="${t.id}" data-dk="${key}" ${(st[key]||[]).includes(t.id)?"":"checked"}>${esc(t.n)}</label>`).join("")}</div></details>`).join(""):""}
@@ -848,7 +890,7 @@ function printChooser(kind){
     <div class="seg tpn">${[1,2,3,4,5].map(i=>`<button data-n="${i}" class="${i==n?"on":""}">${i}</button>`).join("")}</div>
     <p class="note">عدد الأوراق: <b>${Math.ceil(cnt()/n)}</b> لـ ${cnt()} ${unit}.${n>=2&&kind=="t"?" تبقى أسماء المواد داخل الجداول، وتُحذف القائمة أسفل كل جدول.":""}${kind=="w"&&!Object.keys(st.wslots||{}).length?" <b style='color:var(--warn)'>لم يُوزّع الانتظار بعد.</b>":""}</p>`}
     <div class="actions"><button class="primary" id="tpGo">طباعة</button><button data-close>إلغاء</button></div>`};
-  const w=modal("",(e,w)=>{if(e.target.id=="tpDuty"){st.pDuty=e.target.checked;save();draw(w);return}
+  const w=modal("",(e,w)=>{if(e.target.id=="tpDuty"){st.pDuty=e.target.checked;save();draw(w);return}if(e.target.id=="tpSig"){st.pSig=e.target.checked;save();render();return}
     if(e.target.dataset?.duty){const id=e.target.dataset.duty,key=e.target.dataset.dk;st[key]=(st[key]||[]).filter(x=>x!=id);if(!e.target.checked)st[key].push(id);save();const sm=e.target.closest(".dutyx")?.querySelector("summary");if(sm)sm.textContent=key=="noDuty"?dxSum(key,"بالمناوبة","سطري المناوبة"):dxSum(key,"بريادة الفصل","سطر ريادة الفصل");return}const b=e.target.closest("button");if(!b)return;if(b.dataset.n){n=+b.dataset.n;draw(w);return}if(b.dataset.k){kind=b.dataset.k;draw(w);return}if(b.dataset.pp){st.paper=b.dataset.pp;save();draw(w);return}if(b.dataset.ns){st.pNoSubj=b.dataset.ns=="1";save();draw(w);return}if(b.dataset.bg){st.pNoBg=b.dataset.bg=="0";save();draw(w);return}
     if(b.dataset.day!=null){day=b.dataset.day;st.pDay=day;save();draw(w);return}
     if(b.id=="tpGo"){w.remove();if(kind=="cur"){printPortrait=false;
@@ -863,7 +905,7 @@ const PAPER={A4:{land:[1047,718],port:[733,1062]},A3:{land:[1512,1047],port:[106
 let printPortrait=false;
 function setPage(portrait){printPortrait=!!portrait;const P=st.paper=="A3"?"A3":"A4";let el=$("pgSize");if(!el){el=document.createElement("style");el.id="pgSize";document.head.appendChild(el)}
   el.textContent=`@page{size:${P} ${portrait?"portrait":"landscape"};margin:${portrait?8:10}mm}`;document.documentElement.style.setProperty("--tpw",PAPER[P].port[0]+"px")}
-function fitPrint(){const P=PAPER[st.paper=="A3"?"A3":"A4"],[PW,PH]=P.land;if(!printPortrait)setPage(false);document.body.classList.add("pm");document.body.classList.toggle("nobgp",!!st.pNoBg);document.body.classList.toggle("nosj",!!st.pNoSubj);
+function fitPrint(){const P=PAPER[st.paper=="A3"?"A3":"A4"],[PW,PH]=P.land;if(!printPortrait)setPage(false);document.body.classList.add("pm");document.body.classList.toggle("nobgp",!!st.pNoBg);document.body.classList.toggle("nosj",!!st.pNoSubj);document.body.classList.toggle("psig",!!st.pSig);
   const sheets=document.body.classList.contains("pall")?[...document.querySelectorAll("#allT .sheet")]:[document.querySelector(".stage .sheet")];
   document.querySelectorAll(".sheet.fitone").forEach(x=>{x.classList.remove("fitone","fitv");x.style.removeProperty("--pz");x.style.removeProperty("--rh");x.classList.remove("bigr");x.style.removeProperty("width")});
   const H=PH*0.95,HG=PH*0.985;
@@ -1026,8 +1068,9 @@ function render(){
   $("tbl").classList.toggle("gen",GEN);$("tbl").classList.toggle("tt",TV);
   // خانات الجدول العام بعرض مناسب للإصبع على الشاشة (الطباعة تعيدها لعرض الورقة)
   $("tbl").style.minWidth=GEN?(230+activeDays().reduce((a,d)=>a+d.count,0)*38)+"px":"";document.body.classList.toggle("vgen",GEN);
-  $("vDeputy").textContent=st.deputy||"—";
+  document.body.classList.toggle("psig",!!st.pSig);$("vDeputy").textContent=st.deputy||"—";
   $("vPrincipal").textContent=st.principal||"—";
+  for(const[k,id]of[["deputySig","vDeputyImg"],["principalSig","vPrincipalImg"]]){const im=$(id);if(st[k])im.src=st[k];else im.removeAttribute("src");im.hidden=!st[k]}
   const days=activeDays(),max=Math.max(0,...days.map(d=>d.count)),C=cells();
   if(GEN)$("tbl").innerHTML=genTable();else if(TV)$("tbl").innerHTML=TT?teacherTable(TT.id,true):"<tbody><tr><td style='padding:20px;color:#5d6b7a'>أضف المعلمين من أيقونة المعلمين.</td></tr></tbody>";else{
   let h="<thead><tr><th style='width:92px'>اليوم</th>";
@@ -1201,10 +1244,11 @@ $("bTeach").onclick=()=>{
   const w=modal("",(e,w)=>{
     const t=e.target;
     if(t.dataset.del!=null)arm(t,"تأكيد؟",()=>{const id=t.dataset.del;st.teachers=st.teachers.filter(x=>x.id!=id);st.rules.forEach(r=>r.tids=r.tids.filter(x=>x!=id));st.assign=st.assign.filter(a=>a.tid!=id);for(const c in st.cells)for(const k in st.cells[c])if(st.cells[c][k].tid==id)st.cells[c][k].tid="";save();draw();toast("حُذف المعلم")});
-    if(t.id=="add"){const n=cleanName($("tName").value),m=cleanPhone($("tPhone").value);
+    if(t.id=="add"){const n=cleanName($("tName").value),m=cleanPhone($("tPhone").value),nid=cleanNid($("tNid").value);
       if(!n){$("tName").focus();return}
       if(teacherByName(n)){toast("هذا المعلم مسجّل مسبقًا");return}
-      st.teachers.push({id:uid("t"),n,m});save();report="";draw();$("tName").focus();toast("أُضيف المعلم")}
+      if(!nidOk(nid)){toast("السجل المدني يتكون من 10 أرقام ويبدأ بـ 1 أو 2");$("tNid").focus();return}
+      st.teachers.push({id:uid("t"),n,m,nid});save();report="";draw();$("tName").focus();toast("أُضيف المعلم")}
     if(t.dataset.up){const i=st.teachers.findIndex(x=>x.id==t.dataset.up);moveTeacher(t.dataset.up,i-1);draw();return}
     if(t.dataset.dn){const i=st.teachers.findIndex(x=>x.id==t.dataset.dn);moveTeacher(t.dataset.dn,i+1);draw();return}
     if(t.id=="sortAlpha")arm(t,"تأكيد الترتيب الأبجدي؟",()=>{st.teachers.sort((a,b)=>norm(a.n).replace(/^ا\.\s*/,"").localeCompare(norm(b.n).replace(/^ا\.\s*/,""),"ar"));save();draw();toast("رُتّب المعلمون أبجديًا")});
@@ -1213,24 +1257,25 @@ $("bTeach").onclick=()=>{
     if(t.id=="imp")$("xlFile").click();
     if(t.id=="tpl")downloadTemplate();
   });
-  const box=w.querySelector(".box");
+  const box=w.querySelector(".box");box.style.width="min(780px,100%)";
   function draw(){
     const list=st.teachers.filter(t=>!q||norm(t.n).includes(norm(q))||t.m.includes(q));
     const bad=st.teachers.filter(t=>!phoneOk(t.m)).length;
     box.innerHTML=`<h3>بيانات المعلمين</h3>
      <div class="actions"><button class="primary" id="imp">استيراد من ملف إكسل</button><button id="tpl">تنزيل نموذج إكسل</button></div>
-     <p class="note">الملف يحتوي عمودين: الاسم ورقم الجوال. تُقرأ الأسماء كما كُتبت بالهمزة والتاء المربوطة، ولا يتكرر المعلم إذا كُتب اسمه بصيغة مختلفة مثل «أحمد» و«احمد».</p>
+     <p class="note">الملف يحتوي: الاسم ورقم الجوال، ويمكن إضافة عمود ثالث للسجل المدني. تُقرأ الأسماء كما كُتبت بالهمزة والتاء المربوطة، ولا يتكرر المعلم إذا كُتب اسمه بصيغة مختلفة مثل «أحمد» و«احمد».</p>
      ${report?`<div class="report">${report}</div>`:""}
      ${st.teachers.length>6?`<input id="tq" placeholder="بحث بالاسم أو الجوال" value="${esc(q)}">`:""}
      ${st.teachers.length>1?`<div class="actions"><button id="sortAlpha">ترتيب أبجدي</button><button id="sortSubj">ترتيب حسب المادة</button></div>`:""}
      <p class="note">رتّب المعلمين يدويًا بالأسهم أو بكتابة رقم الترتيب. يظهرون في الجدول العام بهذا الترتيب.</p>
-     <div class="thead"><span>الترتيب</span><span>اسم المعلم</span><span>رقم الجوال</span><span></span></div>
+     <div class="thead"><span>الترتيب</span><span>اسم المعلم</span><span>رقم الجوال</span><span>السجل المدني</span><span></span></div>
      <div class="slist">${list.map(t=>{const i=st.teachers.indexOf(t);return `<div class="trow" data-id="${t.id}"><span class="ordc"><button data-up="${t.id}" aria-label="لأعلى" ${i?"":"disabled"}>▲</button><input data-f="pos" inputmode="numeric" value="${i+1}" aria-label="رقم الترتيب"><button data-dn="${t.id}" aria-label="لأسفل" ${i<st.teachers.length-1?"":"disabled"}>▼</button></span>
        <input value="${esc(t.n)}" data-f="n" aria-label="اسم المعلم">
        <input class="tel ${phoneOk(t.m)?"":"bad"}" value="${esc(t.m)}" data-f="m" inputmode="tel" placeholder="05XXXXXXXX" aria-label="رقم الجوال">
+       <input class="tel ${nidOk(t.nid||"")?"":"bad"}" value="${esc(t.nid||"")}" data-f="nid" inputmode="numeric" placeholder="السجل المدني" aria-label="السجل المدني">
        <button class="del" data-del="${t.id}">حذف</button></div>`}).join("")||"<p class='note'>لا يوجد معلمون بعد. أضف معلمًا بالأسفل أو استورد ملف إكسل.</p>"}</div>
      <div class="total">عدد المعلمين ${st.teachers.length}${bad?` — <span style="color:var(--warn)">${bad} رقم جوال يحتاج مراجعة</span>`:""}</div>
-     <div class="addrow t"><input id="tName" placeholder="اسم المعلم"><input id="tPhone" class="tel" inputmode="tel" placeholder="05XXXXXXXX"><button class="primary" id="add">إضافة</button></div>
+     <div class="addrow t"><input id="tName" placeholder="اسم المعلم"><input id="tPhone" class="tel" inputmode="tel" placeholder="05XXXXXXXX"><input id="tNid" class="tel" inputmode="numeric" placeholder="السجل المدني"><button class="primary" id="add">إضافة</button></div>
      <div class="actions"><button data-close>تم</button></div>`;
     $("tPhone").addEventListener("keydown",e=>{if(e.key=="Enter")$("add").click()});
     $("tName").addEventListener("keydown",e=>{if(e.key=="Enter")$("tPhone").focus()});
@@ -1242,6 +1287,7 @@ $("bTeach").onclick=()=>{
       if(!v||dup){e.target.value=t.n;if(dup)toast("يوجد معلم بهذا الاسم")}else t.n=v}
     if(f=="pos"){const v=parseInt(String(e.target.value).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));if(v>0)moveTeacher(t.id,v-1);draw();return}
     if(f=="m"){t.m=cleanPhone(e.target.value);e.target.value=t.m;e.target.classList.toggle("bad",!phoneOk(t.m))}
+    if(f=="nid"){t.nid=cleanNid(e.target.value);e.target.value=t.nid;e.target.classList.toggle("bad",!nidOk(t.nid));if(!nidOk(t.nid))toast("السجل المدني يتكون من 10 أرقام ويبدأ بـ 1 أو 2")}
     save();
   });
   $("xlFile").onchange=async e=>{
@@ -1271,30 +1317,31 @@ async function importTeachers(file){
   if(!rows.length)throw new Error("الملف فارغ. تأكد أن البيانات في الورقة الأولى.");
   const width=Math.max(...rows.map(r=>r.length));
   // تحديد الأعمدة من العناوين إن وجدت
-  let nameC=-1,phoneC=-1;const head=rows[0].map(norm);
-  head.forEach((h,i)=>{if(phoneC<0&&/(جوال|هاتف|موبايل|تلفون|رقم|phone|mobile)/.test(h))phoneC=i;else if(nameC<0&&/(اسم|المعلم|معلم|name)/.test(h))nameC=i});
-  const hasHead=nameC>=0||phoneC>=0;
+  let nameC=-1,phoneC=-1,nidC=-1;const head=rows[0].map(norm);
+  head.forEach((h,i)=>{if(nidC<0&&/(سجل|هويه|مدني|اقامه|national|id)/.test(h))nidC=i;else if(phoneC<0&&/(جوال|هاتف|موبايل|تلفون|رقم|phone|mobile)/.test(h))phoneC=i;else if(nameC<0&&/(اسم|المعلم|معلم|name)/.test(h))nameC=i});
+  const hasHead=nameC>=0||phoneC>=0||nidC>=0;
   if(hasHead)rows=rows.slice(1);
   // وإلا: العمود الذي أغلبه أرقام هو الجوال
-  if(phoneC<0){let best=-1,bi=-1;for(let i=0;i<width;i++){const n=rows.filter(r=>/^\D*\d[\d\s\-+٠-٩]{6,}$/.test(r[i]||"")).length;if(n>best&&i!=nameC){best=n;bi=i}}phoneC=bi}
+  if(nidC<0){for(let i=0;i<width;i++){if(i==phoneC||i==nameC)continue;const n=rows.filter(r=>/^[12]\d{9}$/.test(cleanNid(r[i]||""))).length;if(n&&n>=rows.length*.5){nidC=i;break}}}
+  if(phoneC<0){let best=-1,bi=-1;for(let i=0;i<width;i++){if(i==nidC)continue;const n=rows.filter(r=>/^\D*\d[\d\s\-+٠-٩]{6,}$/.test(r[i]||"")).length;if(n>best&&i!=nameC){best=n;bi=i}}phoneC=bi}
   if(nameC<0){for(let i=0;i<width;i++)if(i!=phoneC&&rows.some(r=>/[؀-ۿa-z]/i.test(r[i]||""))){nameC=i;break}}
   if(nameC<0)throw new Error("لم أجد عمود الأسماء في الملف. اجعل العمود الأول للاسم والثاني لرقم الجوال.");
   const r={rows:rows.length,added:0,updated:0,same:0,skipped:0,bad:0};
   for(const row of rows){
-    const n=cleanName(row[nameC]),m=phoneC>=0?cleanPhone(row[phoneC]):"";
+    const n=cleanName(row[nameC]),m=phoneC>=0?cleanPhone(row[phoneC]):"",nid=nidC>=0?cleanNid(row[nidC]):"";
     if(!n){r.skipped++;continue}
     if(!phoneOk(m))r.bad++;
     const t=teacherByName(n);
-    if(!t){st.teachers.push({id:uid("t"),n,m});r.added++}
-    else if(m&&t.m!=m){t.m=m;r.updated++}else r.same++;
+    if(!t){st.teachers.push({id:uid("t"),n,m,nid});r.added++}
+    else if((m&&t.m!=m)||(nid&&t.nid!=nid)){if(m)t.m=m;if(nid)t.nid=nid;r.updated++}else r.same++;
   }
   return r;
 }
 function downloadTemplate(){
   if(typeof XLSX=="undefined"){toast("تعذر تحميل أداة إكسل، تأكد من الاتصال");return}
-  const ws=XLSX.utils.aoa_to_sheet([["الاسم","رقم الجوال"],["أحمد بن علي الزهراني","0501234567"],["فاطمة بنت سعيد الغامدي","0559876543"]]);
-  ws["!cols"]=[{wch:32},{wch:16}];ws["!views"]=[{RTL:true}];
-  ["B2","B3"].forEach(c=>{ws[c].t="s";ws[c].z="@"});
+  const ws=XLSX.utils.aoa_to_sheet([["الاسم","رقم الجوال","السجل المدني"],["أحمد بن علي الزهراني","0501234567","1012345678"],["فاطمة بنت سعيد الغامدي","0559876543","1098765432"]]);
+  ws["!cols"]=[{wch:32},{wch:16},{wch:16}];ws["!views"]=[{RTL:true}];
+  ["B2","B3","C2","C3"].forEach(c=>{ws[c].t="s";ws[c].z="@"});
   const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"المعلمون");
   XLSX.writeFile(wb,"نموذج_بيانات_المعلمين.xlsx");
 }
@@ -3183,7 +3230,8 @@ $("bClear").onclick=()=>{if(guard())return;
     return}const l=$("bClear").querySelector("span");arm(l,"تأكيد؟",()=>{snap("تفريغ الجدول");st.cells[st.cur]=keepLocked(st.cells[st.cur]);st.extra=(st.extra||[]).filter(e=>e.cid!=st.cur);delete l.dataset.arm;l.textContent="تفريغ";save();render();toast("فُرّغ جدول الفصل",true)})};
 $("bPrint").onclick=()=>printChooser();
 if(seedDemo){st.classes.forEach(c=>{st.cur=c.id;autoFill(true)});st.cur=st.classes[0].id;save()}
-{const c=cloudCfg();if(c.config&&!c.off){gateShow("wait");cloudInit().then(()=>{if(!CLOUD.auth)gateShow("err")})}else cloudSet("off")}
+const SIGN_MODE=/[?&](sign|signb)=/.test(location.search);
+if(SIGN_MODE)signBoot();else{const c=cloudCfg();if(c.config&&!c.off){gateShow("wait");cloudInit().then(()=>{if(!CLOUD.auth)gateShow("err")})}else cloudSet("off")}
 try{tblEnsure()}catch(_){}{const rm=locked()?0:resolveClashes(true);render();if(rm)toast(`أُزيلت ${rm} حصة متعارضة من البيانات السابقة، وتظهر ضمن الحصص غير المدرجة`)}
 
 $("bSave").onclick=e=>{const ex=document.querySelector(".savemenu");if(ex){ex.remove();return}saveMenu(e.currentTarget)};
@@ -3206,8 +3254,167 @@ $("bDuty").onclick=()=>{const w=modal("",(e,w)=>{const t=e.target;
      </tbody><tfoot><tr><th class="dn">عدد المناوبين</th>${days.map(d=>`<td>فسحة ${cnt(d.i,"b")} — نهاية ${cnt(d.i,"e")}</td>`).join("")}</tr></tfoot></table></div>
      <div class="actions"><button class="primary" id="duPrint">🖨 طباعة جداول المعلمين بالمهام</button><button class="del" id="duClr">مسح الكل</button><button data-close>تم</button></div>`}
   draw()};
+/* ===== التوقيع الإلكتروني لجداول المعلمين: الوكيل ثم المدير ثم المعلم، ولكل منهم ملاحظة ===== */
+const SIGN_ROLES=[["d","وكيل الشؤون التعليمية"],["p","مدير المدرسة"],["t","المعلم"]];
+const rndKey=(n=24)=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("")};
+const appURL=()=>location.origin+location.pathname;
+// بصمة السجل المدني (لا يُحفظ الرقم نفسه في طلب التوقيع): PBKDF2 مملّحة برقم الطلب
+async function nidHash(nid,salt){const enc=new TextEncoder(),k=await crypto.subtle.importKey("raw",enc.encode(cleanNid(nid)),"PBKDF2",false,["deriveBits"]);
+  const b=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode("jadwal-sign:"+salt),iterations:60000},k,192);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const nidField=(id,who)=>`<label>رقم السجل المدني لـ${who} (للتأكيد)<input id="${id}" class="tel" inputmode="numeric" autocomplete="off" placeholder="1xxxxxxxxx"></label>`;
+function waLink(phone,text){let p=String(phone||"").replace(/\D/g,"");if(p.startsWith("05"))p="966"+p.slice(1);return (p?`https://wa.me/${p}`:"https://wa.me/")+"?text="+encodeURIComponent(text)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast("نُسخ الرابط ✔")}catch(_){prompt("انسخ الرابط:",t)}}
+const fmtTS=v=>{try{return new Date(v).toLocaleString("ar-SA",{dateStyle:"medium",timeStyle:"short"})}catch(_){return ""}};
+// لوحة رسم التوقيع
+function sigPad(host){host.innerHTML=`<div class="spad"><canvas></canvas><button type="button" class="spclr">مسح التوقيع</button><span class="sphint">ارسم توقيعك داخل المربع</span></div>`;
+  const cv=host.querySelector("canvas"),g=cv.getContext("2d");let drawn=false,down=false,last=null;
+  const fit=()=>{const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.max(10,r.width*dpr);cv.height=Math.max(10,r.height*dpr);g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle="#fff";g.fillRect(0,0,r.width,r.height);g.lineWidth=2.6;g.lineCap="round";g.lineJoin="round";g.strokeStyle="#12324a";drawn=false};
+  requestAnimationFrame(fit);
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener("pointerdown",e=>{down=true;last=pt(e);cv.setPointerCapture(e.pointerId);e.preventDefault()});
+  cv.addEventListener("pointermove",e=>{if(!down)return;const p=pt(e);g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p;drawn=true;e.preventDefault()});
+  addEventListener("pointerup",()=>down=false);
+  host.querySelector(".spclr").onclick=fit;
+  return{get:()=>{if(!drawn)return null;const o=document.createElement("canvas"),w=360,h=Math.round(w*cv.height/cv.width);o.width=w;o.height=h;const og=o.getContext("2d");og.fillStyle="#fff";og.fillRect(0,0,w,h);og.drawImage(cv,0,0,w,h);return o.toDataURL("image/png")},empty:()=>!drawn,clear:fit}}
+// صورة جدول المعلم كما يُطبع (تُحفظ مع طلب التوقيع)
+function signSnapshot(tid){const t=teacher(tid);return{teacher:t?.n||"",nis:`النصاب: ${teacherLoad(tid)} حصة${waitCount(tid)?` + ${waitCount(tid)} انتظار`:""}`,html:`<table class="tt">${teacherTable(tid,false,false)}</table>${teacherInfo(tid)}`}}
+const signReady=()=>CLOUD.db&&CLOUD.user&&CLOUD.sid;
+// إنشاء دفعة توقيع: مستند لكل معلم + مفاتيح سرية + مستند الدفعة (رابط المدير)
+async function signCreate(tids,title,pre){const db=CLOUD.db,uid=CLOUD.user.uid,bref=db.collection("signBatches").doc(),items=[],now=Date.now();let B=db.batch(),ops=0;
+  const flush=async()=>{if(ops){await B.commit();B=db.batch();ops=0}};
+  const pNid=nidOk(st.principalNid||"")&&st.principalNid?st.principalNid:"";
+  for(const tid of tids){const ref=db.collection("signs").doc(),pk=rndKey(),tk=rndKey(),s=signSnapshot(tid),tNid=teacher(tid)?.nid||"",tOk=tNid&&nidOk(tNid);
+    B.set(ref,{owner:uid,school:st.school||"",title,teacher:s.teacher,nis:s.nis,html:s.html,deputy:st.deputy||"",principal:st.principal||"",created:now,d:pre?{name:st.deputy||"",sig:st.deputySig,note:"",at:now,v:1}:null,p:pre?{name:st.principal||"",sig:st.principalSig,note:"",at:now,v:1}:null,t:null,needP:!!pNid,needT:!!tOk});
+    B.set(db.collection("signKeys").doc(ref.id),{owner:uid,p:pNid?pk+":"+await nidHash(pNid,ref.id):pk,t:tOk?tk+":"+await nidHash(tNid,ref.id):tk});ops+=2;items.push({id:ref.id,tid,teacher:s.teacher,pk,tk});if(ops>=400)await flush()}
+  B.set(bref,{owner:uid,school:st.school||"",principal:st.principal||"",title,created:now,items:items.map(x=>({id:x.id,teacher:x.teacher,pk:x.pk}))});ops++;await flush();
+  st.signBatches=st.signBatches||[];st.signBatches.unshift({id:bref.id,title,at:now,items:items.map(x=>({id:x.id,tid:x.tid,teacher:x.teacher,tk:x.tk}))});save();return st.signBatches[0]}
+async function signFetch(b){const out={};await Promise.all(b.items.map(async it=>{try{const s=await CLOUD.db.collection("signs").doc(it.id).get();out[it.id]=s.exists?s.data():null}catch(e){out[it.id]={err:e.message}}}));return out}
+const principalLink=b=>`${appURL()}?signb=${b.id}`,teacherLink=it=>`${appURL()}?sign=${it.id}&k=${it.tk}`;
+$("bSign").onclick=()=>{let cur=null,data={},sel=null,busy=false;
+  const w=modal("",async(e,w)=>{const t=e.target.closest("button,input");if(!t||busy)return;
+    if(t.dataset.open){cur=st.signBatches.find(b=>b.id==t.dataset.open);data={};draw();await refresh();return}
+    if(t.id=="sgBack"){cur=null;draw();return}
+    if(t.id=="sgAllT"){box.querySelectorAll("[data-sgt]:not(:disabled)").forEach(c=>c.checked=t.checked);return}
+    if(t.id=="sgNew"){const miss=[!(st.deputyNid&&nidOk(st.deputyNid))&&"وكيل الشؤون التعليمية",!(st.principalNid&&nidOk(st.principalNid))&&"مدير المدرسة"].filter(Boolean);
+      if(miss.length){toast(`أدخل السجل المدني لـ${miss.join(" و")} من «الهيئة الإدارية» أولًا`);return}
+      const ids=[...box.querySelectorAll("[data-sgt]:checked")].map(c=>c.dataset.sgt);if(!ids.length){toast("اختر معلمًا واحدًا على الأقل");return}
+      const title=cleanName($("sgTitle").value)||("جداول المعلمين — "+(tblCur()?.name||""));const pre=!!$("sgPre")?.checked;
+      if(pre&&cleanNid($("sgPreNid").value)!==st.deputyNid){toast("أدخل رقم السجل المدني الصحيح لوكيل الشؤون التعليمية لاعتماد التوقيعات المحفوظة");$("sgPreNid").focus();return}
+      busy=true;t.textContent="جارٍ الإنشاء…";
+      try{cur=await signCreate(ids,title,pre);toast(`أُنشئت دفعة التوقيع لـ ${ids.length} معلم`);data={};draw();await refresh()}catch(err){toast("تعذر الإنشاء: "+signErr(err))}finally{busy=false;if(!cur)draw()}return}
+    if(t.id=="sgRef"){await refresh();return}
+    if(t.id=="sgDep"){signDeputy(cur,data,()=>refresh());return}
+    if(t.id=="sgPCopy"){copyText(principalLink(cur));return}
+    if(t.id=="sgPWa"){open(waLink(st.principalM||"",`السلام عليكم، نأمل توقيع جداول المعلمين (${cur.title}) إلكترونيًا من الرابط:\n${principalLink(cur)}`),"_blank");return}
+    if(t.dataset.tcopy){copyText(teacherLink(cur.items.find(x=>x.id==t.dataset.tcopy)));return}
+    if(t.dataset.twa){const it=cur.items.find(x=>x.id==t.dataset.twa),tt=teacher(it.tid);open(waLink(tt?.m,`السلام عليكم أ. ${it.teacher}، هذا جدولك الدراسي للاطلاع والتوقيع:\n${teacherLink(it)}`),"_blank");return}
+    if(t.id=="sgDel"){arm(t,"تأكيد حذف الدفعة؟",async()=>{busy=true;try{const db=CLOUD.db;let B=db.batch(),n=0;for(const it of cur.items){B.delete(db.collection("signs").doc(it.id));B.delete(db.collection("signKeys").doc(it.id));n+=2;if(n>=400){await B.commit();B=db.batch();n=0}}B.delete(db.collection("signBatches").doc(cur.id));await B.commit()}catch(err){toast("تعذر الحذف من السحابة: "+signErr(err))}
+      st.signBatches=st.signBatches.filter(b=>b!==cur);save();cur=null;busy=false;draw();toast("حُذفت الدفعة")});return}});
+  const box=w.querySelector(".box");box.style.width="min(880px,100%)";
+  async function refresh(){if(!cur)return;const m=box.querySelector("#sgMsg");if(m)m.textContent="جارٍ تحديث الحالة…";try{data=await signFetch(cur)}catch(err){}draw()}
+  function draw(){
+    if(!signReady()){box.innerHTML=`<h3>التوقيع الإلكتروني للجداول</h3><p class="note warn">هذه الخدمة تحتاج الاتصال بالسحابة وتسجيل الدخول. افتح أيقونة «السحابة» وتأكد من الربط بمدرستك، ثم أعد المحاولة.</p><div class="actions"><button data-close>إغلاق</button></div>`;return}
+    if(!cur){const B=st.signBatches||[];
+      box.innerHTML=`<h3>التوقيع الإلكتروني للجداول</h3>
+       <p class="note">يُرسل جدول كل معلم برابط للتوقيع بالترتيب: <b>وكيل الشؤون التعليمية</b> ثم <b>مدير المدرسة</b> ثم <b>المعلم</b>، ولكل منهم خانة ملاحظة يكتبها بنفسه.</p>
+       ${B.length?`<p class="sub">الدفعات السابقة</p>${B.map(b=>`<div class="arcard"><div class="arhead">${esc(b.title)}</div><div class="ardate">${fmtTS(b.at)} — ${b.items.length} معلم</div><div class="actions"><button class="primary" data-open="${b.id}">فتح ومتابعة التوقيع</button></div></div>`).join("")}`:""}
+       <p class="sub">دفعة جديدة</p>
+       <label>العنوان<input id="sgTitle" value="${esc("جداول المعلمين — "+(tblCur()?.name||""))}"></label>
+       <label class="pchk" style="border-width:1px"><input type="checkbox" id="sgAllT" checked> كل المعلمين</label>
+       <div class="checks" style="max-height:200px;overflow:auto">${st.teachers.map(t=>{const ok=nidOk(t.nid||"")&&t.nid;return `<label class="${ok?"":"nonid"}"><input type="checkbox" data-sgt="${t.id}" ${ok?"checked":"disabled"}>${esc(t.n)}${ok?"":" <small>(بدون سجل مدني)</small>"}</label>`}).join("")}</div>
+       <p class="note">يُحفظ مع كل طلب نسخة من جدول المعلم الحالي، فإذا عدّلت الجدول لاحقًا أنشئ دفعة جديدة.</p>
+       ${(()=>{const mt=st.teachers.filter(t=>!(t.nid&&nidOk(t.nid))).length,miss=[!st.deputyNid&&"وكيل الشؤون التعليمية",!st.principalNid&&"مدير المدرسة"].filter(Boolean);return `<p class="note ${mt||miss.length?"warn":""}">لا يمكن التوقيع إلا بتأكيد رقم السجل المدني.${miss.length?` أدخل السجل المدني لـ${miss.join(" و")} من «الهيئة الإدارية» قبل إنشاء الدفعة.`:""}${mt?` ${mt} معلم بدون سجل مدني لا يمكن إرسال جداولهم للتوقيع حتى تُدخل سجلاتهم من «المعلمون».`:""}</p>`})()}
+       ${st.deputySig&&st.principalSig?`<label class="pchk" style="border-width:1px"><input type="checkbox" id="sgPre" checked> اعتماد توقيعي الوكيل والمدير المحفوظين، فتُرسل الجداول إلى المعلمين مباشرة <small>(من «الهيئة الإدارية»)</small></label>${nidField("sgPreNid","وكيل الشؤون التعليمية")}`:`<p class="note">لإرسال الجداول للمعلمين مباشرة دون توقيع الوكيل والمدير كل مرة، احفظ توقيعيهما في «الهيئة الإدارية».</p>`}
+       <div class="actions"><button class="primary" id="sgNew">إنشاء دفعة التوقيع</button><button data-close>إغلاق</button></div>`;return}
+    const D=data,st3=it=>{const x=D[it.id];return x&&!x.err?SIGN_ROLES.map(([k])=>x[k]):[null,null,null]},cnt=i=>cur.items.filter(it=>st3(it)[i]).length,N=cur.items.length,loaded=Object.keys(D).length>0;
+    box.innerHTML=`<h3>${esc(cur.title)}</h3><p class="note" id="sgMsg">${loaded?`الوكيل ${cnt(0)}/${N} — المدير ${cnt(1)}/${N} — المعلمون ${cnt(2)}/${N}`:"جارٍ تحميل الحالة…"}</p>
+     <div class="sgsteps">
+      <div class="sgstep ${cnt(0)==N?"done":""}"><b>١. توقيع الوكيل</b><span>${cnt(0)}/${N}</span><button class="primary" id="sgDep" ${cnt(0)==N||!loaded?"disabled":""}>✍️ توقيع الوكيل</button></div>
+      <div class="sgstep ${cnt(1)==N?"done":""}"><b>٢. توقيع المدير</b><span>${cnt(1)}/${N}</span><span class="sgbtns"><button id="sgPWa" ${!cnt(0)?"disabled":""}>إرسال واتساب</button><button id="sgPCopy" ${!cnt(0)?"disabled":""}>نسخ الرابط</button></span></div>
+      <div class="sgstep ${cnt(2)==N?"done":""}"><b>٣. توقيع المعلمين</b><span>${cnt(2)}/${N}</span><span class="note">أرسل لكل معلم رابطه بعد توقيع المدير</span></div>
+     </div>
+     <div class="sgtab"><table><thead><tr><th>المعلم</th><th>الوكيل</th><th>المدير</th><th>المعلم</th><th>الملاحظات</th><th>رابط المعلم</th></tr></thead><tbody>
+      ${cur.items.map(it=>{const s=st3(it),x=D[it.id]||{},notes=SIGN_ROLES.map(([k,l],i)=>s[i]?.note?`<div><b>${l}:</b> ${esc(s[i].note)}</div>`:"").join("");
+        return `<tr><th>${esc(it.teacher)}</th>${s.map(v=>`<td class="${v?"ok":""}">${v?"✔":x.err?"⚠️":"—"}</td>`).join("")}<td class="nt">${notes||""}</td><td><button data-twa="${it.id}" ${s[1]?"":"disabled"} title="إرسال واتساب">واتساب</button><button data-tcopy="${it.id}" ${s[1]?"":"disabled"}>نسخ</button></td></tr>`}).join("")}
+     </tbody></table></div>
+     ${Object.values(D).some(x=>x?.err)?`<p class="note warn">تعذرت قراءة بعض الطلبات من السحابة. تأكد من إضافة قواعد الحماية الخاصة بالتوقيع في Firebase.</p>`:""}
+     <div class="actions"><button id="sgRef">🔄 تحديث الحالة</button><button id="sgBack">رجوع</button><button class="del" id="sgDel">حذف الدفعة</button></div>`}
+  draw()};
+function signErr(e){const m=String(e?.message||e);return /permission|insufficient/i.test(m)?"لا توجد صلاحية — أضف قواعد التوقيع في Firebase (Firestore Rules)":m}
+// توقيع الوكيل لكل الجداول غير الموقعة: توقيع مرسوم مرة واحدة + ملاحظة عامة أو لكل معلم
+function signDeputy(b,D,done){if(!(st.deputyNid&&nidOk(st.deputyNid))){toast("أدخل السجل المدني لوكيل الشؤون التعليمية من «الهيئة الإدارية» أولًا");return}const todo=b.items.filter(it=>D[it.id]&&!D[it.id].err&&!D[it.id].d);if(!todo.length){toast("وُقّعت كل الجداول من الوكيل");return}
+  const w=modal(`<h3>توقيع وكيل الشؤون التعليمية</h3><p class="note">ارسم توقيعك مرة واحدة ويُطبَّق على ${todo.length} جدول. يمكنك كتابة ملاحظة عامة أو ملاحظة لمعلم محدد.</p>
+    <div id="dPad"></div>${nidField("dNid","وكيل الشؤون التعليمية")}<label>ملاحظة عامة (اختياري)<textarea id="dNote" rows="2"></textarea></label>
+    <details class="dutyx"><summary>ملاحظة لمعلم محدد</summary>${todo.map(it=>`<label>${esc(it.teacher)}<input data-dn="${it.id}"></label>`).join("")}</details>
+    <div class="actions"><button class="primary" id="dGo">توقيع واعتماد</button><button data-close>إلغاء</button></div>`,async(e,w)=>{if(e.target.id!="dGo")return;const sig=pad.get();if(!sig){toast("ارسم التوقيع أولًا");return}
+    if(cleanNid($("dNid").value)!==st.deputyNid){toast("رقم السجل المدني غير صحيح");$("dNid").focus();return}
+    e.target.disabled=true;e.target.textContent="جارٍ التوقيع…";const gn=$("dNote").value.trim(),now=Date.now();
+    try{const db=CLOUD.db;let B=db.batch(),n=0;for(const it of todo){const own=w.querySelector(`[data-dn="${it.id}"]`)?.value.trim();B.update(db.collection("signs").doc(it.id),{d:{name:st.deputy||"",sig,note:own||gn||"",at:now,v:1}});if(++n>=400){await B.commit();B=db.batch();n=0}}await B.commit();
+      w.remove();toast(`وُقّع ${todo.length} جدول. أرسل الآن رابط المدير`);done()}catch(err){toast("تعذر التوقيع: "+signErr(err));e.target.disabled=false;e.target.textContent="توقيع واعتماد"}});
+  const pad=sigPad(w.querySelector("#dPad"))}
+
+/* ===== صفحة التوقيع العامة (تفتح من الرابط دون تسجيل دخول) ===== */
+function signBoxes(x){return `<div class="sgboxes">${SIGN_ROLES.map(([k,l])=>{const v=x[k],nm=k=="d"?x.deputy:k=="p"?x.principal:x.teacher;
+  return `<div class="sgbox ${v?"on":""}"><div class="sgbh"><b>${l}</b><span>${esc(nm||"")}</span></div>${v?`<img src="${v.sig}" alt="توقيع ${l}"><div class="sgdate">${fmtTS(v.at)}${v.v?" — ✔ مؤكَّد بالسجل المدني":""}</div>`:`<div class="sgwait">بانتظار التوقيع</div>`}<div class="sgnote"><b>ملاحظة:</b> ${v?.note?esc(v.note):"—"}</div></div>`}).join("")}</div>`}
+function signSheet(x){return `<div class="sheet sgsheet"><h2>${esc(x.school)}</h2><h3><b>جدول المعلم: ${esc(x.teacher)}</b><span>${esc(x.nis||"")}</span></h3>${x.html}${signBoxes(x)}</div>`}
+async function signBoot(){const q=new URLSearchParams(location.search),sid=q.get("sign"),bid=q.get("signb"),key=q.get("k");
+  document.body.classList.add("signmode");$("gate").hidden=true;const root=document.createElement("div");root.id="signApp";document.body.appendChild(root);
+  const msg=(t,warn)=>root.innerHTML=`<div class="sgcard"><h2>التوقيع الإلكتروني</h2><p class="${warn?"note warn":"note"}">${t}</p></div>`;
+  msg("جارٍ التحميل…");
+  try{await loadFirebase();const app=firebase.apps.length?firebase.app():firebase.initializeApp(FB_DEFAULT);const db=firebase.firestore();
+    if(sid){const ref=db.collection("signs").doc(sid);
+      const show=async()=>{const s=await ref.get();if(!s.exists){msg("هذا الرابط غير صالح أو حُذف الطلب.",1);return}const x=s.data(),can=key&&x.p&&!x.t&&x.needT;
+        root.innerHTML=`${signSheet(x)}<div class="sgcard sgact">${x.t?`<p class="note">✔ وقّعت على جدولك. شكرًا لك.</p>`:!x.p?`<p class="note warn">الجدول بانتظار توقيع ${!x.d?"وكيل الشؤون التعليمية":"مدير المدرسة"} قبل توقيعك.</p>`:x.p&&!x.t&&!x.needT?`<p class="note warn">لا يمكن التوقيع على هذا الطلب لأنه أُنشئ بدون السجل المدني. اطلب من وكيل الشؤون التعليمية إعادة إرساله.</p>`:can?`<p class="sub">توقيع المعلم</p><div id="sPad"></div>${x.needT?nidField("sNid","المعلم"):""}<label>ملاحظة (اختياري)<textarea id="sNote" rows="3" placeholder="اكتب ملاحظتك على الجدول إن وُجدت"></textarea></label><button class="primary" id="sGo">توقيع واعتماد</button>`:`<p class="note warn">رابط التوقيع غير مكتمل.</p>`}
+          <button id="sPrint">🖨 طباعة</button></div>`;
+        $("sPrint").onclick=()=>print();
+        if(can){const pad=sigPad($("sPad"));$("sGo").onclick=async()=>{const sig=pad.get();if(!sig){toast("ارسم توقيعك أولًا");return}let auth=key;
+          if(x.needT){const nv=cleanNid($("sNid").value);if(!/^[12]\d{9}$/.test(nv)){toast("أدخل رقم السجل المدني (10 أرقام)");$("sNid").focus();return}auth=key+":"+await nidHash(nv,sid)}
+          $("sGo").disabled=true;$("sGo").textContent="جارٍ التوقيع…";
+          try{await ref.update({t:{name:x.teacher,sig,note:$("sNote").value.trim(),at:Date.now(),v:x.needT?1:0},tAuth:auth});toast("تم التوقيع ✔");show()}catch(err){toast(x.needT&&/permission|insufficient/i.test(String(err?.message))?"رقم السجل المدني غير صحيح":"تعذر التوقيع: "+signErr(err));$("sGo").disabled=false;$("sGo").textContent="توقيع واعتماد"}}}};
+      await show();return}
+    if(bid){const bs=await db.collection("signBatches").doc(bid).get();if(!bs.exists){msg("هذا الرابط غير صالح أو حُذفت الدفعة.",1);return}const B=bs.data();
+      const load=async()=>{const docs=await Promise.all(B.items.map(async it=>{const s=await db.collection("signs").doc(it.id).get();return{it,x:s.exists?s.data():null}}));return docs.filter(d=>d.x)};
+      const show=async()=>{const L=await load(),ready=L.filter(d=>d.x.d&&!d.x.p&&d.x.needP),done=L.filter(d=>d.x.p).length;
+        root.innerHTML=`<div class="sgcard"><h2>${esc(B.school)}</h2><p class="sub">${esc(B.title)} — توقيع مدير المدرسة</p>
+          <p class="note">وُقّع ${done} من ${L.length}. ${ready.length?`جاهز لتوقيعك: ${ready.length}.`:"لا توجد جداول بانتظار توقيعك الآن."}</p>
+          ${ready.length?`<p class="note">ارسم توقيعك مرة واحدة، واكتب ملاحظة لأي جدول عند الحاجة، ثم اضغط «توقيع» على الجدول أو «توقيع كل الجداول الجاهزة».</p><div id="pPad"></div>${nidField("pNid","مدير المدرسة")}<button class="primary" id="pAll">توقيع كل الجداول الجاهزة (${ready.length})</button>`:""}</div>
+          ${L.map(({it,x})=>`<details class="sgcard sgitem" ${x.d&&!x.p?"":""}><summary><b>${esc(x.teacher)}</b> <span class="${x.p?"ok":""}">${x.p?"✔ وُقّع":x.d?"بانتظار توقيعك":"بانتظار توقيع الوكيل"}</span></summary>${signSheet(x)}
+            ${x.d&&!x.p&&!x.needP?`<p class="note warn">لا يمكن توقيع هذا الطلب لأنه أُنشئ بدون السجل المدني.</p>`:""}
+            ${x.d&&!x.p&&x.needP?`<label>ملاحظة المدير على هذا الجدول (اختياري)<textarea data-pn="${it.id}" rows="2"></textarea></label><button class="primary" data-ps="${it.id}">توقيع هذا الجدول</button>`:""}</details>`).join("")}`;
+        const pad=ready.length?sigPad($("pPad")):null;
+        const signOne=async id=>{const sig=pad.get();if(!sig){toast("ارسم توقيعك أولًا");return false}const it=B.items.find(i=>i.id==id),x=L.find(d=>d.it.id==id)?.x||{},note=root.querySelector(`[data-pn="${id}"]`)?.value.trim()||"";let auth=it.pk;if(!x.needP)return false;
+          {const nv=cleanNid($("pNid")?.value||"");if(!/^[12]\d{9}$/.test(nv)){toast("أدخل رقم السجل المدني (10 أرقام)");$("pNid")?.focus();return false}auth=it.pk+":"+await nidHash(nv,id)}
+          try{await db.collection("signs").doc(id).update({p:{name:B.principal||"",sig,note,at:Date.now(),v:x.needP?1:0},pAuth:auth})}catch(err){if(x.needP&&/permission|insufficient/i.test(String(err?.message)))throw new Error("رقم السجل المدني غير صحيح");throw err}return true};
+        root.querySelectorAll("[data-ps]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{if(await signOne(b.dataset.ps)){toast("تم التوقيع ✔");show()}else b.disabled=false}catch(err){toast(err.message.includes("السجل")?err.message:"تعذر التوقيع: "+signErr(err));b.disabled=false}});
+        const all=$("pAll");if(all)all.onclick=async()=>{if(pad.empty()){toast("ارسم توقيعك أولًا");return}all.disabled=true;all.textContent="جارٍ التوقيع…";let n=0;try{for(const d of ready){if(!await signOne(d.it.id))break;n++}if(n)toast(`وُقّع ${n} جدول ✔`)}catch(err){toast(err.message.includes("السجل")?err.message:"تعذر التوقيع: "+signErr(err))}if(n)show();else{all.disabled=false;all.textContent=`توقيع كل الجداول الجاهزة (${ready.length})`}}};
+      await show();return}
+  }catch(err){msg("تعذر التحميل: "+signErr(err),1)}}
+
+// تجهيز صورة التوقيع: تصغير وإزالة الخلفية البيضاء ليظهر التوقيع فوق السطر بوضوح
+function sigClean(url){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const W=Math.min(420,im.width),H=Math.round(im.height*W/im.width),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage(im,0,0,W,H);
+  const d=g.getImageData(0,0,W,H),a=d.data;let x0=W,y0=H,x1=0,y1=0;for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;if(l>200||a[i+3]<20)a[i+3]=0;else{a[i]=a[i+1]=Math.min(a[i],80);a[i+2]=Math.min(a[i+2],110);a[i+3]=255;const p=i/4,x=p%W,y=(p/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  g.putImageData(d,0,0);if(x1<=x0){no(new Error("empty"));return}const o=document.createElement("canvas"),pd=4;o.width=x1-x0+pd*2;o.height=y1-y0+pd*2;o.getContext("2d").drawImage(c,x0-pd,y0-pd,o.width,o.height,0,0,o.width,o.height);ok(o.toDataURL("image/png"))};im.onerror=no;im.src=url})}
+/* ===== بيانات الهيئة الإدارية: المدير ووكيل الشؤون التعليمية ووكيل شؤون الطلاب ===== */
+const ADMIN_ROLES=[["principal","principalM","مدير المدرسة","principalNid"],["deputy","deputyM","وكيل الشؤون التعليمية","deputyNid"],["sdeputy","sdeputyM","وكيل شؤون الطلاب","sdeputyNid"]];
+$("bAdmin").onclick=()=>{const w=modal(`<h3>بيانات الهيئة الإدارية</h3>
+   <p class="note">تظهر الأسماء في التوقيعات أسفل الجداول المطبوعة وفي التوقيع الإلكتروني، ويُستخدم رقم الجوال لإرسال روابط التوقيع عبر واتساب.</p>
+   ${ADMIN_ROLES.map(([k,m,l,ni])=>`<div class="admrow"><p class="sub">${l}</p><label>الاسم<input id="ad_${k}" value="${esc(st[k]||"")}" placeholder="مثال: أ. محمد بن عبدالله"></label><label>رقم الجوال<input id="ad_${m}" class="tel" inputmode="tel" value="${esc(st[m]||"")}" placeholder="05xxxxxxxx"></label><label>السجل المدني<input id="ad_${ni}" class="tel" inputmode="numeric" value="${esc(st[ni]||"")}" placeholder="1xxxxxxxxx"></label>
+     ${k!="sdeputy"?`<div class="admsig" data-sk="${k}Sig"><span class="note">التوقيع المحفوظ (يُدرج في الطباعة وفي التوقيع الإلكتروني)</span><div class="sgprev">${st[k+"Sig"]?`<img src="${st[k+"Sig"]}" alt="التوقيع">`:`<span class="note">لم يُحفظ توقيع</span>`}<button data-sdraw>✍️ رسم التوقيع</button><button data-sup>📷 رفع صورة التوقيع</button>${st[k+"Sig"]?`<button class="del" data-sdel>حذف</button>`:""}</div></div>`:""}</div>`).join("")}
+   <p class="note">يُطلب السجل المدني من كل موقّع لتأكيد هويته عند التوقيع الإلكتروني.</p>
+   <label class="pchk" style="border-width:1px"><input type="checkbox" id="adShow" ${st.pSig?"checked":""}> إظهار توقيعي الوكيل والمدير أسفل الجداول على الشاشة وفي الطباعة</label>
+   <div class="actions"><button class="primary" id="adSave">حفظ</button><button data-close>إلغاء</button></div>`,(e,w)=>{
+    const sk=e.target.closest("[data-sk]")?.dataset.sk,redraw=()=>{const vals={};w.querySelectorAll("input[id^=ad_]").forEach(i=>vals[i.id]=i.value);w.remove();$("bAdmin").click();for(const[id,v]of Object.entries(vals))if($(id))$(id).value=v};
+    if(e.target.id=="adShow"){st.pSig=e.target.checked;save();render();toast(st.pSig?"تظهر التوقيعات أسفل الجداول وفي الطباعة":"أُخفيت التوقيعات");return}
+    if(sk&&e.target.dataset.sdel!=null){st[sk]="";save();redraw();toast("حُذف التوقيع");return}
+    if(sk&&e.target.dataset.sdraw!=null){const m=modal(`<h3>رسم التوقيع</h3><div id="aPad"></div><div class="actions"><button class="primary" id="aOk">حفظ التوقيع</button><button data-close>إلغاء</button></div>`,async(ev,m)=>{if(ev.target.id!="aOk")return;const d=pad.get();if(!d){toast("ارسم التوقيع أولًا");return}st[sk]=await sigClean(d);save();m.remove();redraw();toast("حُفظ التوقيع ✔")});const pad=sigPad(m.querySelector("#aPad"));return}
+    if(sk&&e.target.dataset.sup!=null){const f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=async()=>{const file=f.files[0];if(!file)return;const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});try{st[sk]=await sigClean(url);save();redraw();toast("حُفظ التوقيع ✔")}catch(_){toast("تعذر قراءة الصورة")}};f.click();return}
+    if(e.target.id!="adSave")return;
+    for(const[k,m,l,ni]of ADMIN_ROLES){const ph=cleanPhone($("ad_"+m).value);if(!phoneOk(ph)){toast(`رقم جوال ${l} غير صحيح (يبدأ بـ 05 ومكوّن من 10 أرقام)`);$("ad_"+m).classList.add("bad");$("ad_"+m).focus();return}
+      const nv=cleanNid($("ad_"+ni).value);if(!nidOk(nv)){toast(`السجل المدني لـ${l} غير صحيح (10 أرقام يبدأ بـ 1 أو 2)`);$("ad_"+ni).classList.add("bad");$("ad_"+ni).focus();return}}
+    for(const[k,m,,ni]of ADMIN_ROLES){st[k]=cleanName($("ad_"+k).value);st[m]=cleanPhone($("ad_"+m).value);st[ni]=cleanNid($("ad_"+ni).value)}
+    save();render();w.remove();toast("حُفظت بيانات الهيئة الإدارية ✔")})};
 /* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
-const APP_VER="2026-12-12b";
+const APP_VER="2026-12-12h";
 async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
   if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
