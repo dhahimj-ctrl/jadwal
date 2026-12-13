@@ -523,6 +523,7 @@ body.signmode .wrap,body.signmode #gate,body.signmode .updbar,body.signmode #bIn
 .sgtab table{border-collapse:collapse;width:100%;font-size:13px;table-layout:auto}.sgtab th,.sgtab td{border:1px solid var(--line);padding:4px 6px;height:auto;cursor:default}
 .sgtab thead th{position:sticky;top:0;background:#1f6f5c;color:#fff}.sgtab tbody th{text-align:right;white-space:nowrap;background:var(--bg);color:var(--ink);width:auto;font-family:var(--body);font-size:13px}
 .sgtab td.ok{color:#2e8b57;font-weight:800}
+.sghead{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}.sghead h3{flex:1}.sghead button{flex:none;padding:6px 10px;font-size:13px}
 /* تثبيت عمود المعلمين مع صف العناوين في جداول النوافذ */
 .sgtab tr>*:first-child,.dutab tr>*:first-child,.wtab tr>*:first-child{position:sticky;right:0;z-index:2;box-shadow:-2px 0 0 #7d8a97}
 .sgtab tbody tr>*:first-child{background:#eef2f5}.wtab tbody tr>th:first-child{background:#f4f6f8}.dutab tbody tr>*:first-child{background:#f4f6f8}
@@ -3450,7 +3451,7 @@ $("bSign").onclick=()=>{let cur=null,data={},sel=null,busy=false;
     if(t.id=="sgPWa"){open(waLink(st.principalM||"",`السلام عليكم، نأمل توقيع جداول المعلمين (${cur.title}) إلكترونيًا من الرابط:\n${principalLink(cur)}`),"_blank");return}
     if(t.dataset.tcopy){copyText(teacherLink(cur.items.find(x=>x.id==t.dataset.tcopy)));return}
     if(t.dataset.twa){const it=cur.items.find(x=>x.id==t.dataset.twa),tt=teacher(it.tid);open(waLink(tt?.m,`السلام عليكم أ. ${it.teacher}، هذا جدولك الدراسي للاطلاع والتوقيع:\n${teacherLink(it)}`),"_blank");return}
-    if(t.id=="sgDel"){arm(t,"تأكيد حذف الدفعة؟",async()=>{busy=true;try{const db=CLOUD.db;let B=db.batch(),n=0;for(const it of cur.items){B.delete(db.collection("signs").doc(it.id));B.delete(db.collection("signKeys").doc(it.id));n+=2;if(n>=400){await B.commit();B=db.batch();n=0}}B.delete(db.collection("signBatches").doc(cur.id));await B.commit()}catch(err){toast("تعذر الحذف من السحابة: "+signErr(err))}
+    if(t.id=="sgDel"||t.id=="sgDel2"||t.dataset.bdel){if(t.dataset.bdel)cur=st.signBatches.find(b=>b.id==t.dataset.bdel);if(!cur)return;arm(t,"تأكيد الحذف؟",async()=>{busy=true;try{const db=CLOUD.db;let B=db.batch(),n=0;for(const it of cur.items){B.delete(db.collection("signs").doc(it.id));B.delete(db.collection("signKeys").doc(it.id));n+=2;if(n>=400){await B.commit();B=db.batch();n=0}}B.delete(db.collection("signBatches").doc(cur.id));await B.commit()}catch(err){toast("تعذر الحذف من السحابة: "+signErr(err))}
       st.signBatches=st.signBatches.filter(b=>b!==cur);save();cur=null;busy=false;draw();toast("حُذفت الدفعة")});return}});
   const box=w.querySelector(".box");box.style.width="min(880px,100%)";
   async function refresh(){if(!cur)return;const m=box.querySelector("#sgMsg");if(m)m.textContent="جارٍ تحديث الحالة…";try{data=await signFetch(cur)}catch(err){}draw()}
@@ -3459,7 +3460,7 @@ $("bSign").onclick=()=>{let cur=null,data={},sel=null,busy=false;
     if(!cur){const B=st.signBatches||[];
       box.innerHTML=`<h3>التوقيع الإلكتروني للجداول</h3>
        <p class="note">يُرسل جدول كل معلم برابط للتوقيع بالترتيب: <b>وكيل الشؤون التعليمية</b> ثم <b>مدير المدرسة</b> ثم <b>المعلم</b>، ولكل منهم خانة ملاحظة يكتبها بنفسه.</p>
-       ${B.length?`<p class="sub">الدفعات السابقة</p>${B.map(b=>`<div class="arcard"><div class="arhead">${esc(b.title)}</div><div class="ardate">${fmtTS(b.at)} — ${b.items.length} معلم</div><div class="actions"><button class="primary" data-open="${b.id}">فتح ومتابعة التوقيع</button></div></div>`).join("")}`:""}
+       ${B.length?`<p class="sub">الدفعات السابقة</p>${B.map(b=>`<div class="arcard"><div class="arhead">${esc(b.title)}</div><div class="ardate">${fmtTS(b.at)} — ${b.items.length} معلم</div><div class="actions"><button class="primary" data-open="${b.id}">فتح ومتابعة التوقيع</button><button class="del" data-bdel="${b.id}">🗑 حذف الدفعة</button></div></div>`).join("")}`:""}
        <p class="sub">دفعة جديدة</p>
        <label>العنوان<input id="sgTitle" value="${esc("جداول المعلمين — "+(tblCur()?.name||""))}"></label>
        <label class="pchk" style="border-width:1px"><input type="checkbox" id="sgAllT" checked> كل المعلمين</label>
@@ -3469,7 +3470,7 @@ $("bSign").onclick=()=>{let cur=null,data={},sel=null,busy=false;
        ${st.deputySig&&st.principalSig?`<label class="pchk" style="border-width:1px"><input type="checkbox" id="sgPre" checked> اعتماد توقيعي الوكيل والمدير المحفوظين، فتُرسل الجداول إلى المعلمين مباشرة <small>(من «الهيئة الإدارية»)</small></label>${nidField("sgPreNid","وكيل الشؤون التعليمية")}`:`<p class="note">لإرسال الجداول للمعلمين مباشرة دون توقيع الوكيل والمدير كل مرة، احفظ توقيعيهما في «الهيئة الإدارية».</p>`}
        <div class="actions"><button class="primary" id="sgNew">إنشاء دفعة التوقيع</button><button data-close>إغلاق</button></div>`;return}
     const D=data,st3=it=>{const x=D[it.id];return x&&!x.err?SIGN_ROLES.map(([k])=>x[k]):[null,null,null]},cnt=i=>cur.items.filter(it=>st3(it)[i]).length,N=cur.items.length,loaded=Object.keys(D).length>0;
-    box.innerHTML=`<h3>${esc(cur.title)}</h3><p class="note" id="sgMsg">${loaded?`الوكيل ${cnt(0)}/${N} — المدير ${cnt(1)}/${N} — المعلمون ${cnt(2)}/${N}`:"جارٍ تحميل الحالة…"}</p>
+    box.innerHTML=`<div class="sghead"><h3>${esc(cur.title)}</h3><button class="del" id="sgDel2">🗑 حذف الدفعة</button></div><p class="note" id="sgMsg">${loaded?`الوكيل ${cnt(0)}/${N} — المدير ${cnt(1)}/${N} — المعلمون ${cnt(2)}/${N}`:"جارٍ تحميل الحالة…"}</p>
      <div class="sgsteps">
       <div class="sgstep ${cnt(0)==N?"done":""}"><b>١. توقيع الوكيل</b><span>${cnt(0)}/${N}</span><button class="primary" id="sgDep" ${cnt(0)==N||!loaded?"disabled":""}>✍️ توقيع الوكيل</button></div>
       <div class="sgstep ${cnt(1)==N?"done":""}"><b>٢. توقيع المدير</b><span>${cnt(1)}/${N}</span><span class="sgbtns"><button id="sgPWa" ${!cnt(0)?"disabled":""}>إرسال واتساب</button><button id="sgPCopy" ${!cnt(0)?"disabled":""}>نسخ الرابط</button></span></div>
@@ -3562,7 +3563,7 @@ $("bAdmin").onclick=()=>{const w=modal(`<h3>بيانات الهيئة الإدا
     for(const[k,m,,ni]of ADMIN_ROLES){st[k]=cleanName($("ad_"+k).value);st[m]=cleanPhone($("ad_"+m).value);st[ni]=cleanNid($("ad_"+ni).value)}
     save();render();w.remove();toast("حُفظت بيانات الهيئة الإدارية ✔")})};
 /* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
-const APP_VER="2026-12-13d";
+const APP_VER="2026-12-13e";
 async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
   if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
