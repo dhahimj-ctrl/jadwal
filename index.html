@@ -556,7 +556,8 @@ body.psig .tfoot .sigimg.in+.sigdots{display:none}
 .duday{display:flex;flex-direction:column;gap:4px;align-items:stretch}.duday button{padding:7px 12px;font-size:14px}.duday.on button{background:#1f6f5c;color:#fff;border-color:#1f6f5c}.duday select{width:130px;padding:4px 6px;font-size:13px}
 .dutab tr.cur>*{background:#fff6dc!important}.dulink{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;text-align:right}
 .dlines.dscreen{border:1px solid #cfd7df;border-radius:8px;padding:6px 10px;background:#fbfcfd}
-.dlines>span{white-space:nowrap}.dlines{white-space:nowrap;overflow:hidden}.dlines>span+span::before{content:"|";margin:0 7px;color:#9aa8b5;font-weight:700}
+.dlines>span{white-space:nowrap}.dlines{white-space:nowrap;overflow:hidden}
+.sgsheet .dlines{white-space:normal;font-size:13px;line-height:1.9}.dlines>span+span::before{content:"|";margin:0 7px;color:#9aa8b5;font-weight:700}
 .dlines.many>span+span::before{margin:0 4px}.tp1 .dlines.many,#tDutyP .dlines.many{font-size:13px}.dlines.many{letter-spacing:-.1px}
 .tp2 .dlines{font-size:11px}
 .dutab{max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
@@ -3420,7 +3421,7 @@ function sigPad(host){host.innerHTML=`<div class="spad"><canvas></canvas><button
   host.querySelector(".spclr").onclick=fit;
   return{get:()=>{if(!drawn)return null;const o=document.createElement("canvas"),w=360,h=Math.round(w*cv.height/cv.width);o.width=w;o.height=h;const og=o.getContext("2d");og.fillStyle="#fff";og.fillRect(0,0,w,h);og.drawImage(cv,0,0,w,h);return o.toDataURL("image/png")},empty:()=>!drawn,clear:fit}}
 // صورة جدول المعلم كما يُطبع (تُحفظ مع طلب التوقيع)
-function signSnapshot(tid){const t=teacher(tid);return{teacher:t?.n||"",nis:`النصاب: ${teacherLoad(tid)} حصة${waitCount(tid)?` + ${waitCount(tid)} انتظار`:""}`,html:`<table class="tt">${teacherTable(tid,false,false)}</table>${teacherInfo(tid)}`}}
+function signSnapshot(tid){const t=teacher(tid);return{teacher:t?.n||"",nis:`النصاب: ${teacherLoad(tid)} حصة${waitCount(tid)?` + ${waitCount(tid)} انتظار`:""}`,html:`<table class="tt">${teacherTable(tid,false,false)}</table>${teacherInfo(tid)}${dutyLines(tid,false)}`}}
 const signReady=()=>CLOUD.db&&CLOUD.user&&CLOUD.sid;
 // إنشاء دفعة توقيع: مستند لكل معلم + مفاتيح سرية + مستند الدفعة (رابط المدير)
 async function signCreate(tids,title,pre){const db=CLOUD.db,uid=CLOUD.user.uid,bref=db.collection("signBatches").doc(),items=[],now=Date.now();let B=db.batch(),ops=0;
@@ -3563,7 +3564,7 @@ $("bAdmin").onclick=()=>{const w=modal(`<h3>بيانات الهيئة الإدا
     for(const[k,m,,ni]of ADMIN_ROLES){st[k]=cleanName($("ad_"+k).value);st[m]=cleanPhone($("ad_"+m).value);st[ni]=cleanNid($("ad_"+ni).value)}
     save();render();w.remove();toast("حُفظت بيانات الهيئة الإدارية ✔")})};
 /* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
-const APP_VER="2026-12-13e";
+const APP_VER="2026-12-13f";
 async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
   if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
