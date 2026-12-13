@@ -522,7 +522,12 @@ body.signmode .wrap,body.signmode #gate,body.signmode .updbar,body.signmode #bIn
 .sgtab{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .sgtab table{border-collapse:collapse;width:100%;font-size:13px;table-layout:auto}.sgtab th,.sgtab td{border:1px solid var(--line);padding:4px 6px;height:auto;cursor:default}
 .sgtab thead th{position:sticky;top:0;background:#1f6f5c;color:#fff}.sgtab tbody th{text-align:right;white-space:nowrap;background:var(--bg);color:var(--ink);width:auto;font-family:var(--body);font-size:13px}
-.sgtab td.ok{color:#2e8b57;font-weight:800}.sgtab td.nt{font-size:12px;text-align:right;max-width:240px}.sgtab td button{padding:3px 8px;font-size:12px;margin:1px}
+.sgtab td.ok{color:#2e8b57;font-weight:800}
+/* تثبيت عمود المعلمين مع صف العناوين في جداول النوافذ */
+.sgtab tr>*:first-child,.dutab tr>*:first-child,.wtab tr>*:first-child{position:sticky;right:0;z-index:2;box-shadow:-2px 0 0 #7d8a97}
+.sgtab tbody tr>*:first-child{background:#eef2f5}.wtab tbody tr>th:first-child{background:#f4f6f8}.dutab tbody tr>*:first-child{background:#f4f6f8}
+.sgtab thead tr>*:first-child,.dutab thead tr>*:first-child,.wtab thead tr>*:first-child{z-index:4;background:#1f6f5c}
+.sgtab thead th{z-index:3}.sgtab td.nt{font-size:12px;text-align:right;max-width:240px}.sgtab td button{padding:3px 8px;font-size:12px;margin:1px}
 @media print{body.signmode #signApp{padding:0}body.signmode .sgact,body.signmode .sgcard:not(.sgitem)>.spad{display:none!important}.sgboxes{break-inside:avoid}}
 .admrow{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:grid;grid-template-columns:1fr 140px 140px;gap:8px;align-items:end}.admrow .sub{grid-column:1/-1;margin:0;color:var(--accent)}
 @media (max-width:480px){.admrow{grid-template-columns:1fr}}
@@ -3557,7 +3562,7 @@ $("bAdmin").onclick=()=>{const w=modal(`<h3>بيانات الهيئة الإدا
     for(const[k,m,,ni]of ADMIN_ROLES){st[k]=cleanName($("ad_"+k).value);st[m]=cleanPhone($("ad_"+m).value);st[ni]=cleanNid($("ad_"+ni).value)}
     save();render();w.remove();toast("حُفظت بيانات الهيئة الإدارية ✔")})};
 /* ===== تنبيه بوجود نسخة أحدث على الموقع ===== */
-const APP_VER="2026-12-13c";
+const APP_VER="2026-12-13d";
 async function checkUpdate(){if(location.protocol!="https:"&&location.hostname!="localhost")return;try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
   if(m&&m[1]!==APP_VER&&!document.querySelector(".updbar")){const d=document.createElement("div");d.className="updbar";d.innerHTML=`<span>🔄 تتوفر نسخة أحدث من التطبيق</span><button>تحديث الآن</button>`;d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}}catch(_){}}
 setTimeout(checkUpdate,4000);setInterval(checkUpdate,30*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
